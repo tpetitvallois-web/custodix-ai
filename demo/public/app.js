@@ -67,10 +67,14 @@ document.addEventListener("click", (e) => {
   if (url.origin !== location.origin || /^\/(api|mcp)(\/|$)/.test(url.pathname) || /\.[a-z0-9]{2,5}$/i.test(url.pathname)) return;
   if (url.pathname === location.pathname && url.hash && !url.hash.startsWith("#/")) return; // ancre dans la page
   e.preventDefault();
-  if (url.pathname + url.search !== location.pathname + location.search) history.pushState(null, "", url.pathname + url.search);
+  if (url.pathname + url.search !== location.pathname + location.search) history.pushState(null, "", url.pathname + url.search + url.hash);
   route();
+  scrollToHash();
 });
+// Ancre d'une autre page (/#outils depuis /tarifs) : on rend la page, puis on descend à la section.
+function scrollToHash() { const h = location.hash.slice(1); if (!h || h.startsWith("/")) return; const go = () => document.getElementById(h)?.scrollIntoView({ block: "start" }); requestAnimationFrame(go); setTimeout(go, 600); }
 window.addEventListener("popstate", route);
 window.addEventListener("hashchange", () => { if (location.hash.startsWith("#/")) route(); });
 window.addEventListener("route", route);
 route();
+scrollToHash();

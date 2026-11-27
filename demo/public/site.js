@@ -12,16 +12,30 @@ const DIM_IDS = ["training", "retention", "transfer", "subprocessors", "security
 export function siteLayout(root, inner, active = "", { zone = "pro" } = {}) {
   const EN = getLang() === "en", cur = (k) => (k === active ? ' aria-current="page"' : "");
   const pub = zone === "public";
+  // Menus déroulants (details/summary) : peu d'entrées visibles, le détail au clic.
+  const item = (href, title, desc, k) => `<a href="${href}" class="navdd__item"${cur(k || "")}><span class="navdd__t">${title}</span><span class="navdd__d">${desc}</span></a>`;
+  const dd = (label, items) => `<details class="navdd"><summary>${label}</summary><div class="navdd__menu">${items.join("")}</div></details>`;
   const nav = pub
-    ? `<a href="/#outils"${cur("outils")}>${EN ? "Tool library" : "Bibliothèque"}</a><a href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a><a class="only-m" href="/pro">Aucteva Pro</a>`
-    : `<a href="/">${EN ? "For everyone" : "Pour tous"}</a>${PAGES.map(([k, l]) => `<a href="/${k}"${cur(k)}>${t(l)}</a>`).join("")}<a href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a>`;
+    ? dd(EN ? "Product" : "Le produit", [
+        item("/#comment", EN ? "How it works" : "Comment ça marche", EN ? "Three steps, under a minute" : "Trois étapes, moins d'une minute"),
+        item("/#pour-qui", EN ? "Who it's for" : "Pour qui", EN ? "Students, families, associations" : "Étudiants, familles, associations"),
+        item("/#preuve", EN ? "Why trust it" : "Pourquoi nous croire", EN ? "Every quote checked word for word" : "Chaque citation vérifiée mot pour mot"),
+        item("/#lire-autre", EN ? "Read a tool" : "Lire un outil", EN ? "Any terms of use, in one to two minutes" : "N'importe quelles conditions, en une à deux minutes"),
+      ]) + dd(EN ? "Library" : "Bibliothèque", [
+        item("/#g-0", EN ? "Assistants and chatbots" : "Assistants et chatbots", "ChatGPT, Gemini, Snapchat, DeepSeek..."),
+        item("/#g-1", EN ? "Hiring tools" : "Recrutement", "Welcome to the Jungle, HireVue, Workable..."),
+        item("/#g-2", EN ? "Creation, work and studies" : "Création, travail et études", "Midjourney, Zoom, Google Workspace..."),
+        item("/#outils", EN ? "The whole library" : "Toute la bibliothèque", EN ? "15 tools already read" : "15 outils déjà lus"),
+      ]) + `<a class="only-m" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a><a class="only-m" href="/pro">Aucteva Pro</a>`
+    : `<a href="/">${EN ? "For everyone" : "Pour tous"}</a>` + dd(EN ? "Product" : "Produit", PAGES.map(([k, l, m]) => item(`/${k}`, t(l), t(m), k))) + `<a class="only-m" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a>`;
   root.innerHTML = `
     <a class="skip" href="#contenu">${EN ? "Skip to content" : "Aller au contenu"}</a>
     <header class="sitebar" id="sitebar">
       <div class="wrap sitebar__in">
-        <a class="home" href="${pub ? "/" : "/pro"}" aria-label="${pub ? "Aucteva, accueil" : "Aucteva Pro, accueil"}">${LOGO}${pub ? "" : `<span class="logo-pro">Pro</span>`}</a>
         <nav class="sitenav" aria-label="${EN ? "Main" : "Principale"}">${nav}</nav>
+        <a class="home" href="${pub ? "/" : "/pro"}" aria-label="${pub ? "Aucteva, accueil" : "Aucteva Pro, accueil"}">${LOGO}${pub ? "" : `<span class="logo-pro">Pro</span>`}</a>
         <div class="sitebar__actions">
+          <a class="sitebar__link" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a>
           <button type="button" class="langbtn" data-lang aria-label="${t("lang.switch")}">${t("lang.code")}</button>
           ${pub ? `<a class="btn btn--light btn--sm" href="/pro">Aucteva Pro</a>` : `<a class="btn btn--light btn--sm" href="/demo">${t("nav.demo")}</a>`}
           <button type="button" class="sitebar__menu" aria-expanded="false" aria-controls="sitebar" aria-label="Menu">${ICON.menu}</button>
@@ -35,6 +49,10 @@ export function siteLayout(root, inner, active = "", { zone = "pro" } = {}) {
         <nav aria-label="Footer">${pub ? `<a href="/pro">Aucteva Pro</a><a href="/tarifs">${EN ? "Pricing" : "Tarifs"}</a>` : `<a href="/">${EN ? "Aucteva for everyone" : "Aucteva pour tous"}</a><a href="/app">${t("nav.app")}</a><a href="/app/connecteur">${t("footer.connector")}</a>`}<a href="/conditions">${t("footer.terms")}</a><a href="/confidentialite">${t("footer.privacy")}</a></nav>
       </div>
     </footer>`;
+  const dds = [...root.querySelectorAll(".navdd")];
+  dds.forEach((d) => d.addEventListener("toggle", () => { if (d.open) dds.forEach((o) => { if (o !== d) o.open = false; }); }));
+  root.querySelectorAll(".navdd a").forEach((x) => x.addEventListener("click", () => dds.forEach((d) => { d.open = false; })));
+  if (!window.__navddClose) { window.__navddClose = true; document.addEventListener("click", (e) => { if (!e.target.closest(".navdd")) document.querySelectorAll(".navdd[open]").forEach((d) => { d.open = false; }); }); document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".navdd[open]").forEach((d) => { d.open = false; }); }); }
   root.querySelector("[data-lang]").addEventListener("click", () => { setLang(getLang() === "en" ? "fr" : "en"); rerender(); });
   const bar = root.querySelector("#sitebar"), menu = root.querySelector(".sitebar__menu");
   menu.addEventListener("click", () => { const open = !bar.classList.contains("is-open"); bar.classList.toggle("is-open", open); menu.setAttribute("aria-expanded", String(open)); });

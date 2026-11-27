@@ -12,9 +12,10 @@ const fs = require("fs");
 const { applyTheme } = require(process.env.PPTX_SKILL + "/scripts/apply_theme.js");
 
 const BRAND = "Aucteva";
-const PAPER = "FFFFFF", INK = "26292E", MUTED = "6B6F76", LINE = "D9DBDF", NAVY = "10233F", SOFT = "F3F4F6", GREY = "9A9DA3";
+// Charte Aucteva sur le modèle GERERSEUL : pétrole nuit (fonds, titres), pétrole (action), jaune surligneur (accent unique), brume (fonds doux).
+const PAPER = "FFFFFF", INK = "0E2A36", MUTED = "5A707A", LINE = "DCE7EB", NAVY = "00425C", SOFT = "E8F4F7", GREY = "8FA3AB", PETROLE = "0077A3", ACCENT = "FFC629";
 const GREEN = "2E5E3F", AMBER = "9A6B1E", BRICK = "8E3B2F";
-const SERIF = "Charter", BODY = "Barlow", SEMI = "Barlow SemiBold";
+const SERIF = "Montserrat ExtraBold", BODY = "Montserrat", SEMI = "Montserrat SemiBold";
 const THEME = { name: BRAND, headFontFace: SERIF, bodyFontFace: BODY, colors: { dk1: INK, lt1: PAPER, dk2: MUTED, lt2: SOFT, accent1: NAVY, accent2: MUTED, accent3: LINE, accent4: GREEN, accent5: AMBER, accent6: BRICK, hlink: NAVY, folHlink: MUTED } };
 const W = 13.33, H = 7.5, M = 1.0, CW = W - 2 * M, TOP = 1.72, BOT = 6.5;
 const DEMO_URL = process.env.DEMO_URL || "aucteva.pages.dev";
@@ -38,23 +39,23 @@ function makeDeck(fileName, slides, title, sections) {
   const dot = (s, x, y, color, d = 0.13) => s.addShape(pres.ShapeType.ellipse, { x, y, w: d, h: d, fill: { color }, line: { color, width: 0 } });
   // En-tête : kicker, titre, navigation des sections (section active en bleu nuit).
   const H2 = (s, text, kicker, section) => {
-    if (kicker) T(s, kicker, { x: M, y: 0.5, w: 7, h: 0.25, fontFace: SEMI, fontSize: 11, color: NAVY });
-    T(s, text, { x: M, y: 0.74, w: CW - 0.2, h: 0.9, fontFace: SERIF, fontSize: 26, color: INK, lineSpacingMultiple: 1.1 });
+    if (kicker) T(s, kicker, { x: M, y: 0.5, w: 7, h: 0.25, fontFace: BODY, bold: true, fontSize: 11, color: PETROLE });
+    T(s, text, { x: M, y: 0.74, w: CW - 0.2, h: 0.9, fontFace: BODY, bold: true, fontSize: 23, color: NAVY, lineSpacingMultiple: 1.1 });
     if (section && sections) {
       const runs = [];
       sections.forEach((name, i) => {
         const active = name === section;
-        runs.push({ text: name.toUpperCase(), options: { color: active ? NAVY : GREY, fontFace: active ? SEMI : BODY, fontSize: 7.5, charSpacing: 0.6 } });
+        runs.push({ text: name.toUpperCase(), options: { color: active ? PETROLE : GREY, fontFace: active ? SEMI : BODY, fontSize: 7.5, charSpacing: 0.6 } });
         if (i < sections.length - 1) runs.push({ text: "  |  ", options: { color: "C4C6CA", fontSize: 7.5 } });
       });
       s.addText(runs, { x: W - M - 8.5, y: 0.18, w: 8.5, h: 0.25, isTextBox: true, margin: 0, align: "right", valign: "top" });
     }
   };
-  const COL = (s, text, x, y, w) => { T(s, text, { x, y, w, h: 0.28, fontFace: SEMI, fontSize: 13, color: NAVY }); rule(s, x, y + 0.33, w, NAVY, 1); };
+  const COL = (s, text, x, y, w) => { T(s, text, { x, y, w, h: 0.28, fontFace: BODY, bold: true, fontSize: 13, color: NAVY }); rule(s, x, y + 0.33, w, NAVY, 1); };
   const foot = (s, note, n) => {
     if (note) T(s, note, { x: M, y: 6.62, w: CW - 1.5, h: 0.28, fontSize: 8.5, color: MUTED });
     rule(s, M, 6.98, CW, LINE, 0.75);
-    T(s, BRAND, { x: M, y: 7.08, w: 1.6, h: 0.3, fontFace: SERIF, fontSize: 13, color: INK });
+    T(s, BRAND, { x: M, y: 7.08, w: 1.6, h: 0.3, fontFace: BODY, bold: true, fontSize: 13, color: INK });
     T(s, FOOT_LINE, { x: M + 1.7, y: 7.13, w: 7.6, h: 0.25, fontSize: 6.5, color: GREY });
     if (n) {
       T(s, FOOT_RIGHT, { x: W - M - 3.0, y: 7.13, w: 2.3, h: 0.25, fontSize: 6.5, color: GREY, align: "right" });
@@ -68,7 +69,7 @@ function makeDeck(fileName, slides, title, sections) {
   const paras = (s, x, y, w, h, items, { size = 12, gap = 7 } = {}) => {
     const runs = [];
     items.forEach(([t, d], i) => {
-      runs.push({ text: t, options: { fontFace: SEMI, fontSize: size, color: INK, breakLine: true } });
+      runs.push({ text: t, options: { fontFace: BODY, bold: true, fontSize: size, color: INK, breakLine: true } });
       runs.push({ text: d, options: { fontFace: BODY, fontSize: size - 1, color: MUTED, breakLine: i < items.length - 1, paraSpaceAfter: gap } });
     });
     s.addText(runs, { x, y, w, h, isTextBox: true, margin: 0, valign: "top", lineSpacingMultiple: 1.25 });
@@ -76,7 +77,7 @@ function makeDeck(fileName, slides, title, sections) {
   // Tableau à filets : en-tête bleu nuit, lignes séparées par un filet gris.
   const table = (s, x, y, w, colW, header, rows, { size = 10.5, headSize = 9.5, rowH } = {}) => {
     const bb = (c, pt) => [{ type: "none" }, { type: "none" }, { type: "solid", pt, color: c }, { type: "none" }];
-    const head = header.map((t) => ({ text: t, options: { fontFace: SEMI, fontSize: headSize, color: NAVY, border: bb(NAVY, 1), fill: { color: PAPER } } }));
+    const head = header.map((t) => ({ text: t, options: { fontFace: BODY, bold: true, fontSize: headSize, color: NAVY, border: bb(NAVY, 1), fill: { color: PAPER } } }));
     const body = rows.map((r) => r.map((c, j) => {
       const runs = typeof c === "string" ? [{ text: c }] : c;
       return { text: runs.map((rn) => ({ text: rn.text, options: Object.assign({ fontFace: j === 0 ? SEMI : BODY, fontSize: size, color: j === 0 ? INK : MUTED }, rn.options || {}) })), options: { border: bb(LINE, 0.75), fill: { color: PAPER } } };
@@ -87,13 +88,13 @@ function makeDeck(fileName, slides, title, sections) {
   };
   // Encadré gris, texte en serif bleu nuit.
   const callout = (s, x, y, w, h, text, size = 13) => {
-    s.addShape(pres.ShapeType.rect, { x, y, w, h, fill: { color: SOFT }, line: { color: SOFT, width: 0 } });
-    T(s, text, { x: x + 0.22, y: y + 0.12, w: w - 0.44, h: h - 0.24, fontFace: SERIF, fontSize: size, color: NAVY, lineSpacingMultiple: 1.2, valign: "middle" });
+    s.addShape(pres.ShapeType.roundRect, { x, y, w, h, rectRadius: 0.14, fill: { color: SOFT }, line: { color: SOFT, width: 0 } });
+    T(s, text, { x: x + 0.22, y: y + 0.12, w: w - 0.44, h: h - 0.24, fontFace: BODY, bold: true, fontSize: size, color: NAVY, lineSpacingMultiple: 1.25, valign: "middle" });
   };
   // Case de grille : fond gris, intertitre, texte.
   const cell = (s, x, y, w, h, t, d, { size = 12 } = {}) => {
-    s.addShape(pres.ShapeType.rect, { x, y, w, h, fill: { color: SOFT }, line: { color: SOFT, width: 0 } });
-    T(s, t, { x: x + 0.2, y: y + 0.14, w: w - 0.4, h: 0.3, fontFace: SEMI, fontSize: size, color: INK });
+    s.addShape(pres.ShapeType.roundRect, { x, y, w, h, rectRadius: 0.14, fill: { color: SOFT }, line: { color: SOFT, width: 0 } });
+    T(s, t, { x: x + 0.2, y: y + 0.14, w: w - 0.4, h: 0.3, fontFace: BODY, bold: true, fontSize: size, color: INK });
     T(s, d, { x: x + 0.2, y: y + 0.5, w: w - 0.4, h: h - 0.6, fontSize: size - 1, color: MUTED, lineSpacingMultiple: 1.3 });
   };
   // Capture de la démonstration, encadrée, avec légende.
@@ -106,14 +107,14 @@ function makeDeck(fileName, slides, title, sections) {
   };
   // Bouton vers la démonstration, adresse en dessous.
   const button = (s, x, y, w, { h = 0.46, key } = {}) => {
-    s.addText("Try Aucteva", { shape: pres.ShapeType.roundRect, rectRadius: 0.04, x, y, w, h, fill: { color: NAVY }, line: { color: NAVY, width: 0 }, fontFace: SEMI, fontSize: 12, color: "FFFFFF", align: "center", valign: "middle", margin: 0, hyperlink: { url: HREF, tooltip: "Try Aucteva" } });
+    s.addText("Try Aucteva", { shape: pres.ShapeType.roundRect, rectRadius: 0.04, x, y, w, h, fill: { color: PETROLE }, line: { color: PETROLE, width: 0 }, fontFace: BODY, bold: true, fontSize: 12, color: "FFFFFF", align: "center", valign: "middle", margin: 0, hyperlink: { url: HREF, tooltip: "Try Aucteva" } });
     s.addText([{ text: DEMO_URL, options: { hyperlink: { url: HREF }, color: NAVY, underline: { style: "sng" } } }], { x, y: y + h + 0.08, w, h: 0.25, isTextBox: true, margin: 0, fontFace: BODY, fontSize: 9, align: "center", valign: "top" });
     if (key) positions[key] = { x, y, w, h };
   };
   // Une issue : pastille, libellé en serif, description.
   const issue = (s, x, y, w, color, lab, desc, { size = 14, descSize = 11 } = {}) => {
     dot(s, x, y + 0.09, color, size > 12 ? 0.13 : 0.11);
-    T(s, lab, { x: x + 0.28, y, w: w - 0.2, h: 0.35, fontFace: SERIF, fontSize: size, color: INK });
+    T(s, lab, { x: x + 0.28, y, w: w - 0.2, h: 0.35, fontFace: BODY, bold: true, fontSize: size, color: INK });
     T(s, desc, { x: x + 0.28, y: y + 0.36, w: w - 0.28, h: 0.7, fontSize: descSize, color: MUTED, lineSpacingMultiple: 1.25 });
   };
   const add = () => pres.addSlide({ masterName: "PAPER" });
@@ -158,7 +159,7 @@ const STEPS = [
 const STACK = "Serverless back end on Cloudflare Workers with a durable registry, document ingestion from links, PDF and Word, and an MCP connector so other AI assistants can query Aucteva and show its quotes. Already online.";
 const OFFERS = [
   ["Aucteva for everyone, free", "Students, families and associations read any AI tool's terms for free. The public library is the social mission and the growth channel."],
-  ["Aucteva Pro, paid by companies", "A company decides which AI tools its staff may use: an opinion per tool and use case, lawyer validation, a register. Already prototyped."],
+  ["Aucteva Pro, for companies", "A company decides which AI tools its staff may use: an opinion per tool and use case, lawyer validation, a register. Already prototyped."],
   ["Schools and associations", "A workshop kit, \"Read before you accept\", and a campus licence for universities."],
   ["Grants and foundations", "Digital literacy is a public priority: grants fund workshops and the free library."],
 ];
@@ -186,9 +187,9 @@ const CSR = "We will work with a French digital-inclusion association. If we win
 const s1 = ({ add, T, rule, shot, button, foot }) => {
   const s = add();
   T(s, "Sopra Steria International Student Challenge 2026-2027 | Subtheme 1: understanding and detecting digital risks", { x: M, y: 0.8, w: 11, h: 0.3, fontSize: 11, color: MUTED });
-  T(s, BRAND, { x: M, y: 1.75, w: 6.2, h: 1.1, fontFace: SERIF, fontSize: 56, color: INK });
-  rule(s, M, 2.9, 1.5, NAVY, 1.5);
-  T(s, "Every AI tool.\nWhat you really accept.", { x: M, y: 3.1, w: 6.2, h: 0.95, fontFace: SERIF, fontSize: 24, color: NAVY, lineSpacingMultiple: 1.05 });
+  T(s, BRAND, { x: M, y: 1.75, w: 6.2, h: 1.1, fontFace: BODY, bold: true, fontSize: 52, color: NAVY });
+  rule(s, M, 2.95, 1.6, ACCENT, 5);
+  T(s, "Every AI tool.\nWhat you really accept.", { x: M, y: 3.15, w: 6.2, h: 0.95, fontFace: BODY, bold: true, fontSize: 22, color: NAVY, lineSpacingMultiple: 1.05 });
   T(s, "Aucteva reads the full terms of use of AI tools and answers in plain language. Every answer points to the exact clause, so people check instead of trusting.", { x: M, y: 4.2, w: 5.7, h: 1.0, fontSize: 14, color: INK, lineSpacingMultiple: 1.3 });
   T(s, "Free for everyone. Aucteva Pro for companies.", { x: M, y: 5.25, w: 5.7, h: 0.35, fontSize: 13, color: MUTED });
   T(s, "Prepared by Céline Lin, Tom Petit Vallois and [3rd member], Université Paris 1 Panthéon-Sorbonne", { x: M, y: 6.15, w: 5.9, h: 0.5, fontSize: 11.5, color: INK, lineSpacingMultiple: 1.2 });
@@ -202,9 +203,9 @@ const s2 = ({ add, H2, LEAD, COL, paras, table, foot }, n) => {
   const s = add();
   H2(s, "We trust AI tools with our data without reading the deal.", "Link to the theme", "Theme");
   const lw = 5.2, rx = M + lw + 0.5, rw = CW - lw - 0.5;
-  LEAD(s, "Every AI tool asks for one click on \"I agree\". Behind it, up to 15,000 words decide what happens to everything we type.", M, TOP, lw, 0.8, { fontSize: 13.5 });
-  COL(s, "What the terms decide, and nobody reads", M, 2.6, lw);
-  paras(s, M, 3.05, lw, 2.2, DECIDE.map(([t, d]) => [t, d]), { size: 11.5, gap: 3 });
+  LEAD(s, "Every AI tool asks for one click on \"I agree\". Behind it, up to 15,000 words decide what happens to everything we type.", M, TOP, lw, 0.95, { fontSize: 12.5 });
+  COL(s, "What the terms decide, and nobody reads", M, 2.8, lw);
+  paras(s, M, 3.22, lw, 2.05, DECIDE.map(([t, d]) => [t, d]), { size: 11.5, gap: 3 });
   paras(s, M, 5.3, lw, 1.15, [["Found in real terms", "Character.AI takes a perpetual, irrevocable licence on users' content, which survives the closing of the account. DeepSeek and Character.AI cap their liability at 100 dollars for free users."]], { size: 11.5, gap: 0 });
   COL(s, "How Aucteva answers subtheme 1", rx, TOP, rw);
   table(s, rx, TOP + 0.45, rw, [rw * 0.34, rw * 0.66], ["Topic of the subtheme", "What Aucteva does"], THEME_ROWS, { size: 10.5, rowH: [0.4, 0.8, 0.8, 0.8, 0.8] });
@@ -219,7 +220,7 @@ const s3 = ({ add, H2, COL, shot, table, callout, foot }, n) => {
   const h = shot(s, "shots/pub-texte.png", M, TOP, lw, CAP.texte);
   callout(s, M, TOP + h + 0.55, lw, BOT - (TOP + h + 0.55), "Aucteva never asks to be believed. The model reads, the code checks every quote word for word and sets the result.", 12.5);
   COL(s, "How people understand terms today", rx, TOP, rw);
-  table(s, rx, TOP + 0.45, rw, [rw * 0.36, rw * 0.26, rw * 0.38], ["Approach", "Time", "Limit"], COMPARE.map((r, i) => i === 3 ? r.map((c) => [{ text: c, options: { color: NAVY, fontFace: SEMI } }]) : r), { size: 10.5, rowH: [0.4, 0.7, 0.7, 0.7, 0.7] });
+  table(s, rx, TOP + 0.45, rw, [rw * 0.36, rw * 0.26, rw * 0.38], ["Approach", "Time", "Limit"], COMPARE.map((r, i) => i === 3 ? r.map((c) => [{ text: c, options: { color: NAVY, fontFace: BODY, bold: true } }]) : r), { size: 10.5, rowH: [0.4, 0.7, 0.7, 0.7, 0.7] });
   foot(s, "Reading time: our estimate for terms of 4,000 to 15,000 words. ToS;DR: tosdr.org, volunteer-rated summaries of terms of service.", n);
   s.addNotes("Why innovative: proof built into the product. A quote that cannot be found in the text never reaches the user.");
 };

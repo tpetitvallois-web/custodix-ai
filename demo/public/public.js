@@ -2,7 +2,8 @@
 // Chaque réponse s'appuie sur la citation exacte, retrouvée mot pour mot dans le texte, que l'on peut vérifier soi-même.
 // Les statuts viennent de la lecture du contrat (vérifiée par le serveur) ; les conseils sont fixes, écrits à la main, par sujet et par statut.
 import { getLang, t } from "./i18n.js";
-import { api, esc, go } from "./ui.js";
+import { api, esc, go, ICON } from "./ui.js";
+import { readFile } from "./files.js";
 import { TOPICS } from "./engine.js";
 import { fold, locate, renderDoc, scrollWithin } from "./doc.js";
 import { siteLayout } from "./site.js";
@@ -153,29 +154,208 @@ async function getDossier(id) {
   return d;
 }
 
-// /lire : la promesse, la bibliothèque, la lecture d'un autre outil.
+// Logos officiels des outils (favicons ou icônes de marque), servis depuis /logos.
+const LOGOS = { "CX-2026-0064": "chatgpt.png", "CX-2026-0065": "gemini.png", "CX-2026-0066": "snapchat.png", "CX-2026-0013": "deepseek.png", "CX-2026-0012": "characterai.png", "CX-2026-0015": "grammarly.svg", "CX-2026-0016": "otter.png", "CX-2026-0024": "wttj.svg", "CX-2026-0020": "hirevue.png", "CX-2026-0023": "workable.png", "CX-2026-0021": "paradox.png", "CX-2026-0007": "midjourney.png", "CX-2026-0006": "jasper.png", "CX-2026-0037": "zoom.svg", "CX-2026-0014": "googleworkspace.png" };
+export const logoImg = (id, cls = "pub-logo") => (LOGOS[id] ? `<img class="${cls}" src="/logos/${LOGOS[id]}" alt="" loading="lazy">` : "");
+
+// Reconnaître un outil de la bibliothèque et le sujet d'une question écrite librement.
+const ALIASES = [
+  ["CX-2026-0014", ["google workspace", "workspace", "gmail", "google docs"]],
+  ["CX-2026-0024", ["welcome to the jungle", "wttj"]],
+  ["CX-2026-0064", ["chatgpt", "chat gpt", "openai", "gpt"]],
+  ["CX-2026-0065", ["gemini", "bard"]],
+  ["CX-2026-0066", ["snapchat", "snap", "my ai"]],
+  ["CX-2026-0013", ["deepseek", "deep seek"]],
+  ["CX-2026-0012", ["character.ai", "character ai", "characterai"]],
+  ["CX-2026-0015", ["grammarly"]], ["CX-2026-0016", ["otter"]], ["CX-2026-0020", ["hirevue"]], ["CX-2026-0023", ["workable"]],
+  ["CX-2026-0021", ["paradox"]], ["CX-2026-0007", ["midjourney"]], ["CX-2026-0006", ["jasper"]], ["CX-2026-0037", ["zoom"]],
+];
+const findTool = (text) => { const s = ` ${text.toLowerCase()} `; for (const [id, names] of ALIASES) if (names.some((n) => s.includes(n))) return id; return null; };
+const TOPIC_WORDS = [
+  ["training", /entra[iî]n|apprend|am[ée]lior|train/], ["retention", /combien de temps|conserv|gard|supprim|effac|delete|keep|retain/],
+  ["outputs", /droit|propri[ée]t|photo|image|vid[ée]o|own|rights/], ["subprocessors", /partag|vend|tiers|share|sell/],
+  ["transfer", /o[uù] (sont|vont)|stock|h[ée]berg|chine|[ée]tats-unis|where/], ["liability", /responsab|se tromp|erreur|wrong|liab/],
+  ["breach", /fuite|piratage|pirat|hack|breach|leak/], ["security", /s[ée]curit|prot[ée]g|secure/],
+  ["automated", /d[ée]cid|candidat|recrut|entretien|interview|decision/], ["changes", /chang|modifi/], ["transparency", /signal|label/],
+];
+const findTopic = (text) => (TOPIC_WORDS.find(([, re]) => re.test(text.toLowerCase())) || [])[0] || null;
+
+// Exemples de la barre : une vraie question, l'outil correspondant (déjà lu).
+const ASK_EX = [
+  { id: "CX-2026-0064", fr: "ChatGPT garde-t-il mes conversations ?", en: "Does ChatGPT keep my conversations?" },
+  { id: "CX-2026-0066", fr: "Snapchat peut-il réutiliser ce que j'envoie à My AI ?", en: "Can Snapchat reuse what I send to My AI?" },
+  { id: "CX-2026-0020", fr: "Que devient ma vidéo d'entretien sur HireVue ?", en: "What happens to my HireVue interview video?" },
+  { id: "CX-2026-0013", fr: "Où DeepSeek stocke-t-il mes données ?", en: "Where does DeepSeek store my data?" },
+  { id: "CX-2026-0012", fr: "Character.AI a-t-il des droits sur ce que j'écris ?", en: "Does Character.AI get rights over what I write?" },
+  { id: "CX-2026-0065", fr: "Gemini entraîne-t-il son IA sur mes échanges ?", en: "Does Gemini train its AI on my chats?" },
+];
+const USE_CASE = "Usage personnel par un particulier ou un étudiant : questions de la vie courante, aide aux devoirs, rédaction, conseils. L'utilisateur peut y confier des informations personnelles sur lui-même.";
+
+// Nouvelle lecture : adresse ou texte, puis attente du résultat.
+async function newReading({ tool, url, text, source }) {
+  if (!text) { const x = await api("/extraction", { url }); text = x.texte; source = x.url || url; }
+  const r = await api("/examens", { tool, vendor: tool, category: "chatbot", useCase: USE_CASE, dataTypes: [], contract: text, source: source || L("Texte collé", "Pasted text"), mode: "claude" });
+  go(`/lire/attente/${r.dossier.id}`);
+}
+const nameFromUrl = (u) => { try { const h = new URL(u).hostname.replace(/^www\./, "").split(".")[0]; return h.charAt(0).toUpperCase() + h.slice(1); } catch { return "Outil"; } };
+
+// Barre de l'accueil : un outil, une question, une adresse ou un fichier.
+function pubAsk(el, onPick) {
+  const pieces = [];
+  el.innerHTML = `
+    <form class="ask ask--dark" novalidate>
+      <div class="ask__pieces"></div>
+      <div class="ask__row">
+        <label class="ask__icon" for="pa-f" title="${L("Joindre les conditions (PDF, Word, texte)", "Attach the terms (PDF, Word, text)")}">${ICON.clip}<span class="sr-only">${L("Joindre un fichier", "Attach a file")}</span></label>
+        <input type="file" id="pa-f" accept=".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        <textarea class="ask__input" id="pa-i" rows="1" aria-label="${L("Un outil d'IA ou ta question", "An AI tool or your question")}" aria-describedby="pa-h"></textarea>
+        <button type="submit" class="ask__send" aria-label="${L("Envoyer", "Send")}">${ICON.send}</button>
+      </div>
+      <div class="ask__drop" aria-hidden="true">${L("Dépose les conditions ici", "Drop the terms here")}</div>
+    </form>
+    <div class="ask__ex"><span class="ask__exlabel">${L("Essayer avec", "Try with")}</span>${ASK_EX.map((x, i) => `<button type="button" data-ex="${i}" class="pub-chip">${logoImg(x.id, "pub-chip__logo")}${esc(CURATED.get(x.id).name)}</button>`).join("")}</div>
+    <p class="ask__hint" id="pa-h">${L("Écris le nom d'un outil ou ta question, colle l'adresse de ses conditions, ou joins le fichier.", "Type a tool name or your question, paste the address of its terms, or attach the file.")}</p>
+    <p class="pub-askmsg" role="status" hidden></p>`;
+  const form = el.querySelector("form"), input = el.querySelector("textarea"), send = el.querySelector(".ask__send"), msg = el.querySelector(".pub-askmsg"), piecesEl = el.querySelector(".ask__pieces");
+  const say = (html) => { msg.innerHTML = html; msg.hidden = !html; };
+  const paint = () => { piecesEl.innerHTML = pieces.map((p, i) => `<span class="chip">${esc(p.nom)} <button type="button" data-rm="${i}" aria-label="${L("Retirer", "Remove")}">×</button></span>`).join(""); piecesEl.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { pieces.splice(Number(b.dataset.rm), 1); paint(); })); };
+  const addFile = async (file) => { if (!file) return; try { const { texte } = await readFile(file); pieces.splice(0, pieces.length, { nom: file.name, texte }); paint(); say(""); input.focus(); } catch (e) { say(esc(e.message)); } };
+  const grow = () => { input.style.height = "auto"; input.style.height = `${Math.min(160, input.scrollHeight)}px`; };
+  // Exemples qui s'écrivent dans le champ tant qu'il est vide.
+  let cur = 0, shown = "", phase = "type";
+  const tick = () => {
+    if (!el.isConnected) return;
+    const full = ASK_EX[cur][en() ? "en" : "fr"]; let wait = 42;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { input.placeholder = full; cur = (cur + 1) % ASK_EX.length; return setTimeout(tick, 3800); }
+    if (phase === "type") { shown = full.slice(0, shown.length + 1); if (shown === full) { phase = "hold"; wait = 2200; } }
+    else if (phase === "hold") { phase = "erase"; wait = 30; }
+    else { shown = shown.slice(0, -2); wait = 14; if (!shown) { phase = "type"; cur = (cur + 1) % ASK_EX.length; wait = 350; } }
+    input.placeholder = shown; setTimeout(tick, wait);
+  };
+  tick();
+  el.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => { const x = ASK_EX[Number(b.dataset.ex)]; input.value = x[en() ? "en" : "fr"]; grow(); say(""); onPick?.(x.id); input.focus(); }));
+  input.addEventListener("input", () => { grow(); say(""); });
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+  el.querySelector('input[type="file"]').addEventListener("change", (e) => { addFile(e.target.files[0]); e.target.value = ""; });
+  form.addEventListener("dragover", (e) => { e.preventDefault(); form.classList.add("is-drag"); });
+  form.addEventListener("dragleave", (e) => { if (!form.contains(e.relatedTarget)) form.classList.remove("is-drag"); });
+  form.addEventListener("drop", (e) => { e.preventDefault(); form.classList.remove("is-drag"); addFile(e.dataTransfer.files[0]); });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); say("");
+    const text = input.value.trim(), url = (text.match(/https?:\/\/\S+/) || [])[0];
+    if (!text && !pieces.length) return input.focus();
+    // 1. Un outil déjà lu : on ouvre sa fiche, directement sur la question posée.
+    const id = !pieces.length && !url && text.length < 300 ? findTool(text) : null;
+    if (id) { const topic = findTopic(text); return go(`/lire/${id}${topic ? `?q=${topic}` : ""}`); }
+    // 2. Des conditions à lire : fichier joint, adresse, ou long texte collé.
+    if (pieces.length || url || text.length >= 300) {
+      const rest = text.replace(url || "", "").trim();
+      const tool = (rest && rest.length <= 60 ? rest : "") || (pieces[0] ? pieces[0].nom.replace(/\.[a-z0-9]+$/i, "") : url ? nameFromUrl(url) : L("Outil", "Tool"));
+      send.disabled = true; form.classList.add("is-busy"); say(L("Récupération du texte et envoi à la lecture...", "Fetching the text and sending it to be read..."));
+      try { await newReading({ tool, url, text: pieces[0]?.texte || (url ? "" : text), source: pieces[0]?.nom }); }
+      catch (err) { say(esc(err.message)); send.disabled = false; form.classList.remove("is-busy"); }
+      return;
+    }
+    // 3. Outil inconnu de la bibliothèque.
+    say(L(`Cet outil n'est pas encore dans la bibliothèque. Colle l'adresse de ses conditions d'utilisation, ou joins le fichier, et Aucteva le lira en une à deux minutes.`, `This tool is not in the library yet. Paste the address of its terms of use, or attach the file, and Aucteva will read it in one to two minutes.`));
+  });
+}
+
+// Aperçu en direct sous la barre : la vraie fiche d'un outil, le texte d'origine à gauche, les questions à droite.
+async function mountPubMock(el, id) {
+  el.dataset.id = id;
+  el.innerHTML = `<div class="mock pub-mock"><div class="mock__bar"><div class="mock__title">${logoImg(id, "pub-mock__logo")}<strong>${esc(CURATED.get(id)?.name || id)}</strong><span class="muted small">${L("Chargement de la lecture", "Loading the reading")}</span></div></div><div class="mock__body"><div class="mock__doc"></div><div class="mock__an"></div></div></div>`;
+  let d, texte;
+  try { [d, texte] = await Promise.all([getDossier(id), api(`/examens/${id}/contrat`).then((x) => x.texte)]); } catch { return; }
+  if (el.dataset.id !== id || !d.resultat) return;
+  const f = findingsOf(d.resultat), folded = fold(texte);
+  const ranges = f.filter((x) => x.quote).map((x) => { const at = locate(folded, x.quote); return at && { start: at[0], end: at[1], cls: (STATUS[x.status] || STATUS.absent).cite, key: x.topic }; });
+  const doc = renderDoc(texte, ranges, { numbers: false });
+  const rows = [...f].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)).slice(0, 7);
+  const first = rows.find((x) => x.quote) || rows[0];
+  el.innerHTML = `
+    <div class="mock pub-mock">
+      <div class="mock__bar">
+        <div class="mock__title">${logoImg(id, "pub-mock__logo")}<strong>${esc(nameOf(id, d))}</strong><span class="muted small">${esc(docOf(id, d))}</span></div>
+        <div class="small">${countsLine(countOf(f))}</div>
+      </div>
+      <div class="mock__body">
+        <div class="mock__doc" tabindex="0" aria-label="${L("Texte d'origine", "Original text")}">${doc.html}</div>
+        <div class="mock__an">
+          ${rows.map((x) => `<button type="button" class="dimrow pub-row" data-topic="${x.topic}" aria-pressed="${x.topic === first.topic}"><span class="lbl">${esc(L(...x.q))}</span>${tagHtml(x.status)}</button>`).join("")}
+          <div class="pub-mock__note" aria-live="polite"></div>
+          <div class="mock__cta"><a class="btn btn--sm" href="/lire/${id}">${L("Ouvrir la fiche complète", "Open the full page")}</a><span class="small muted">${L("Clique sur une question : la phrase du contrat s'affiche à gauche.", "Click a question: the contract sentence shows on the left.")}</span></div>
+        </div>
+      </div>
+    </div>`;
+  const docEl = el.querySelector(".mock__doc"), note = el.querySelector(".pub-mock__note");
+  const show = (topic) => {
+    const x = f.find((y) => y.topic === topic);
+    el.querySelectorAll(".pub-row").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.topic === topic)));
+    el.querySelectorAll(".cite.is-focus").forEach((m) => m.classList.remove("is-focus"));
+    const a = doc.anchors.get(topic), m = a && el.querySelector(`#${CSS.escape(a)}`);
+    if (m) { el.querySelectorAll(`.cite[data-key="${CSS.escape(m.dataset.key)}"]`).forEach((c) => c.classList.add("is-focus")); scrollWithin(docEl, m, 40); }
+    note.innerHTML = `${x.note ? `<p>${esc(x.note)}</p>` : `<p>${L("Le texte ne dit rien sur ce point.", "The text says nothing on this point.")}</p>`}${tipFor(x.topic, x.status) ? `<p class="pub-mock__tip"><strong>${L("Ce que tu peux faire", "What you can do")}</strong> ${esc(tipFor(x.topic, x.status))}</p>` : ""}`;
+  };
+  el.querySelectorAll(".pub-row").forEach((b) => b.addEventListener("click", () => show(b.dataset.topic)));
+  requestAnimationFrame(() => show(first.topic));
+}
+
+// Accueil : la barre, l'aperçu en direct, puis comment ça marche, la bibliothèque, pour qui, la preuve, un autre outil, l'offre Pro.
 export function renderPublic(root) {
-  document.title = L("Aucteva pour tous : ce que tu acceptes vraiment en utilisant une IA", "Aucteva for everyone: what you really accept when you use an AI");
+  document.title = L("Aucteva : ce que tu acceptes vraiment en utilisant une IA", "Aucteva: what you really accept when you use an AI");
+  const card = (x) => `
+    <a class="pub-tool" href="/lire/${x.id}" data-id="${x.id}">
+      ${logoImg(x.id)}
+      <span class="pub-tool__txt"><span class="pub-tool__name">${esc(x.name)}</span><span class="pub-tool__doc">${esc(L(...x.doc))}</span><span class="pub-tool__count" data-count>${L("Chargement", "Loading")}</span></span>
+    </a>`;
   siteLayout(root, `
-    <section class="phero pub-hero"><div class="wrap">
-      <div class="kicker">${L("Aucteva pour tous, gratuit", "Aucteva for everyone, free")}</div>
-      <h1>${L("Ce que tu acceptes vraiment en utilisant une IA", "What you really accept when you use an AI")}</h1>
-      <p class="phero__lead">${L("Aucteva lit en entier les conditions d'utilisation des outils d'IA et répond en langage simple. Chaque réponse renvoie à la phrase exacte du texte, pour que tu vérifies au lieu de nous croire sur parole.", "Aucteva reads the full terms of use of AI tools and answers in plain language. Every answer points to the exact sentence in the text, so you can check it instead of taking our word for it.")}</p>
+    <section class="hero hero--ask pub-home">
+      <div class="wrap">
+        <div class="hero__copy">
+          <div class="hero__line" aria-hidden="true"></div>
+          <h1>${L(`Ce que tu acceptes <span class="hl">vraiment</span> en utilisant une IA`, `What you <span class="hl">really</span> accept when you use an AI`)}</h1>
+          <p class="hero__sub">${L("Aucteva lit en entier les conditions d'utilisation des outils d'IA et te répond en langage simple, avec la phrase exacte du contrat pour vérifier. C'est gratuit.", "Aucteva reads the full terms of use of AI tools and answers in plain language, with the exact sentence of the contract so you can check. It's free.")}</p>
+        </div>
+        <div class="hero__ask" id="pub-ask"></div>
+        <div class="hero__shot" id="pub-mock"></div>
+        <p class="hero__caption">${L("La vraie interface, sur les conditions lues par Aucteva. Choisis un outil au-dessus pour changer d'exemple.", "The real interface, on terms read by Aucteva. Pick a tool above to switch example.")}</p>
+      </div>
+    </section>
+    <section class="sec pub-how" id="comment"><div class="wrap">
+      <h2 class="pub-h2">${L("Trois étapes, moins d'une minute", "Three steps, under a minute")}</h2>
+      <div class="cols3">
+        <div><h3>${L("Tu choisis un outil", "You pick a tool")}</h3><p class="muted">${L("Dans la bibliothèque, ou en collant l'adresse de ses conditions d'utilisation.", "From the library, or by pasting the address of its terms of use.")}</p></div>
+        <div><h3>${L("Aucteva lit tout", "Aucteva reads it all")}</h3><p class="muted">${L("Le texte entier, en 45 secondes en moyenne, sur les sujets qui te concernent : entraînement, conservation, partage, responsabilité.", "The whole text, in 45 seconds on average, on what matters to you: training, retention, sharing, liability.")}</p></div>
+        <div><h3>${L("Tu vérifies", "You check")}</h3><p class="muted">${L("Chaque réponse renvoie à la phrase exacte du contrat, surlignée dans le texte d'origine.", "Every answer points to the exact sentence of the contract, highlighted in the original text.")}</p></div>
+      </div>
     </div></section>
     <section class="pub-sec" id="outils"><div class="wrap">
-      <div class="pub-head"><h2>${L("Choisis un outil", "Pick a tool")}</h2><p class="muted">${L("Ces textes ont déjà été lus. Les chiffres comptent les points à risque et les points flous relevés dans chaque texte.", "These texts have already been read. The figures count the risky and unclear points found in each text.")}</p></div>
-      ${LIBRARY.map((g) => `
-        <h3 class="pub-group">${L(...g.group)}</h3>
-        <div class="pub-grid">${g.items.map((x) => `
-          <a class="pub-tool" href="/lire/${x.id}" data-id="${x.id}">
-            <span class="pub-tool__name">${esc(x.name)}</span>
-            <span class="pub-tool__doc">${esc(L(...x.doc))}</span>
-            <span class="pub-tool__count" data-count>${L("Chargement", "Loading")}</span>
-          </a>`).join("")}</div>`).join("")}
+      <div class="pub-head"><h2>${L("La bibliothèque", "The library")}</h2><p class="muted">${L("Les conditions de ces outils ont déjà été lues. Les chiffres comptent les points à risque et les points flous relevés dans chaque texte.", "The terms of these tools have already been read. The figures count the risky and unclear points found in each text.")}</p></div>
+      ${LIBRARY.map((g, i) => `<h3 class="pub-group" id="g-${i}">${L(...g.group)}</h3><div class="pub-grid">${g.items.map(card).join("")}</div>`).join("")}
+    </div></section>
+    <section class="sec pub-who" id="pour-qui"><div class="wrap">
+      <h2 class="pub-h2">${L("Pour celles et ceux qui utilisent l'IA sans juriste à côté", "For people who use AI without a lawyer next to them")}</h2>
+      <div class="pub-photos">
+        <figure><img src="/img/etudiants.jpg" alt="${L("Des étudiants autour d'un ordinateur portable", "Students around a laptop")}" loading="lazy"><figcaption><strong>${L("Étudiants", "Students")}</strong>${L("Tu utilises l'IA pour tes cours, et tu la retrouves en face de toi en recrutement : HireVue, Workable et Welcome to the Jungle sont dans la bibliothèque.", "You use AI for your studies, and meet it again when you apply for jobs: HireVue, Workable and Welcome to the Jungle are in the library.")}</figcaption></figure>
+        <figure><img src="/img/amis-telephone.jpg" alt="${L("Des amis regardent un téléphone", "Friends looking at a phone")}" loading="lazy"><figcaption><strong>${L("Jeunes et familles", "Young people and families")}</strong>${L("Snapchat, Character.AI, ChatGPT : savoir ce que deviennent les conversations et les photos qu'on y envoie.", "Snapchat, Character.AI, ChatGPT: know what happens to the chats and photos you send.")}</figcaption></figure>
+        <figure><img src="/img/atelier.jpg" alt="${L("Un atelier en salle", "A workshop in a room")}" loading="lazy"><figcaption><strong>${L("Associations et petites structures", "Associations and small organisations")}</strong>${L("Comprendre un outil avant de l'adopter, et en parler avec son public lors d'un atelier.", "Understand a tool before adopting it, and discuss it with your public in a workshop.")}</figcaption></figure>
+      </div>
+    </div></section>
+    <section class="sec sec--navy pub-proof" id="preuve"><div class="wrap pub-proof__in">
+      <div>
+        <h2>${L("Ne nous crois pas sur parole", "Don't take our word for it")}</h2>
+        <p class="sec__lead">${L("Le modèle lit, puis le code vérifie. Chaque citation est cherchée mot pour mot dans le texte d'origine, et une citation introuvable est écartée avant d'arriver jusqu'à toi.", "The model reads, then the code checks. Every quote is searched word for word in the original text, and a quote that cannot be found is discarded before it reaches you.")}</p>
+      </div>
+      <div class="pub-stats">
+        <div><span class="pub-stat">315 / 315</span><span>${L("citations retrouvées mot pour mot", "quotes found word for word")}</span></div>
+        <div><span class="pub-stat">37</span><span>${L("contrats d'outils d'IA lus en entier", "AI-tool contracts read in full")}</span></div>
+        <div><span class="pub-stat">45 s</span><span>${L("de lecture en moyenne", "average reading time")}</span></div>
+      </div>
     </div></section>
     <section class="pub-sec pub-sec--alt" id="lire-autre"><div class="wrap pub-new">
       <div>
-        <h2>${L("Un autre outil ?", "Another tool?")}</h2>
+        <h2>${L("Un outil qui n'est pas dans la liste ?", "A tool that is not on the list?")}</h2>
         <p class="muted">${L("Colle l'adresse de ses conditions d'utilisation, ou le texte lui-même. La lecture prend en général une à deux minutes.", "Paste the address of its terms of use, or the text itself. Reading usually takes one to two minutes.")}</p>
         <p class="muted small">${L("Le texte déposé est conservé dans le registre de démonstration : n'y mets pas de document confidentiel.", "The text you submit is kept in the demo registry: do not submit a confidential document.")}</p>
       </div>
@@ -192,32 +372,24 @@ export function renderPublic(root) {
         <h2>${L("Tu choisis des outils d'IA pour une entreprise ?", "Choosing AI tools for a company?")}</h2>
         <p class="sec__lead">${L("Aucteva Pro lit le contrat au regard de l'usage prévu, prépare un avis d'autorisation à faire valider par un avocat et tient le registre des décisions.", "Aucteva Pro reads the contract against the intended use, prepares an authorisation opinion for a lawyer to validate and keeps the register of decisions.")}</p>
       </div>
-      <div class="pub-pro__cta"><a class="btn btn--light btn--lg" href="/pro">${L("Découvrir Aucteva Pro", "Discover Aucteva Pro")}</a><a class="btn btn--outline-light btn--lg" href="/tarifs">${L("Comparer les offres", "Compare plans")}</a></div>
+      <div class="pub-pro__cta"><a class="btn btn--light btn--lg" href="/pro">${L("Découvrir Aucteva Pro", "Discover Aucteva Pro")}</a><a class="btn btn--outline-light btn--lg" href="/tarifs">${L("Voir les tarifs", "See pricing")}</a></div>
     </div></section>`, "", { zone: "public" });
-  // Compteurs de la bibliothèque, remplis au fil de l'eau.
+  const mock = root.querySelector("#pub-mock");
+  pubAsk(root.querySelector("#pub-ask"), (id) => mountPubMock(mock, id));
+  mountPubMock(mock, "CX-2026-0064");
   root.querySelectorAll(".pub-tool").forEach(async (a) => {
     const slot = a.querySelector("[data-count]");
-    try {
-      const d = await getDossier(a.dataset.id);
-      if (d.statut !== "termine" || !d.resultat) { slot.textContent = L("Lecture en cours", "Being read"); return; }
-      slot.innerHTML = countsLine(countOf(findingsOf(d.resultat)));
-    } catch { slot.textContent = ""; }
+    try { const d = await getDossier(a.dataset.id); slot.innerHTML = d.statut === "termine" && d.resultat ? countsLine(countOf(findingsOf(d.resultat))) : L("Lecture en cours", "Being read"); } catch { slot.textContent = ""; }
   });
   const form = root.querySelector("#pub-form"), err = form.querySelector(".pub-err");
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const f = new FormData(form), tool = String(f.get("tool") || "").trim(), url = String(f.get("url") || "").trim();
-    let text = String(f.get("text") || "").trim();
+    const fd = new FormData(form), tool = String(fd.get("tool") || "").trim(), url = String(fd.get("url") || "").trim(), text = String(fd.get("text") || "").trim();
     const btn = form.querySelector("button"); err.hidden = true;
     if (!url && text.length < 400) { err.textContent = L("Indique une adresse, ou colle un texte d'au moins quelques paragraphes.", "Give an address, or paste a text of at least a few paragraphs."); err.hidden = false; return; }
     btn.disabled = true; btn.textContent = L("Récupération du texte", "Fetching the text");
-    try {
-      let source = L("Texte collé", "Pasted text");
-      if (!text) { const x = await api("/extraction", { url }); text = x.texte; source = x.url || url; }
-      btn.textContent = L("Envoi", "Sending");
-      const r = await api("/examens", { tool, vendor: tool, category: "chatbot", useCase: "Usage personnel par un particulier ou un étudiant : questions de la vie courante, aide aux devoirs, rédaction, conseils. L'utilisateur peut y confier des informations personnelles sur lui-même.", dataTypes: [], contract: text, source, mode: "claude" });
-      go(`/lire/attente/${r.dossier.id}`);
-    } catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.textContent = L("Lire ce texte", "Read this text"); }
+    try { await newReading({ tool, url, text }); }
+    catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.textContent = L("Lire ce texte", "Read this text"); }
   });
 }
 
@@ -266,7 +438,7 @@ export async function renderPublicTool(root, id) {
   siteLayout(root, `
     <section class="pub-sec pub-tool-page"><div class="wrap">
       <a class="pub-back" href="/#outils">${L("Tous les outils", "All tools")}</a>
-      <h1 class="pub-title">${esc(name)}</h1>
+      <h1 class="pub-title">${logoImg(id, "pub-title__logo")}${esc(name)}</h1>
       <p class="pub-meta">${esc(docOf(id, d))}${words ? `, ${new Intl.NumberFormat(en() ? "en-GB" : "fr-FR").format(words)} ${L("mots lus en entier", "words read in full")}` : ""}${src ? `. <a href="${esc(src)}" target="_blank" rel="noopener">${L("Texte d'origine", "Original text")}</a>` : ""}</p>
       <div class="pub-summary">
         <p class="pub-counts">${countsLine(c)}</p>
@@ -274,7 +446,7 @@ export async function renderPublicTool(root, id) {
         <p class="pub-principle">${L("Ne nous crois pas sur parole : sous chaque réponse, « Voir dans le texte » t'amène à la phrase exacte du contrat.", "Don't take our word for it: under each answer, \"See it in the text\" takes you to the exact sentence of the contract.")}</p>
       </div>
       <ol class="pub-qs">${sorted.map((x) => `
-        <li class="pub-q pub-q--${(STATUS[x.status] || STATUS.absent).cls}">
+        <li class="pub-q pub-q--${(STATUS[x.status] || STATUS.absent).cls}" id="q-${x.topic}">
           <div class="pub-q__head"><h2>${esc(L(...x.q))}</h2>${tagHtml(x.status)}</div>
           ${x.note ? `<p class="pub-q__note">${esc(x.note)}</p>` : x.status === "absent" ? `<p class="pub-q__note">${L("Le texte ne dit rien sur ce point : impossible de savoir ce qui est fait.", "The text says nothing on this point: there is no way to know what is done.")}</p>` : ""}
           ${x.quote ? `<blockquote class="pub-quote" lang="${lec.langue === "anglais" ? "en" : "fr"}">${esc(x.quote)}</blockquote><button type="button" class="pub-see" data-see="${x.topic}">${L("Voir dans le texte", "See it in the text")}</button>` : ""}
@@ -287,6 +459,10 @@ export async function renderPublicTool(root, id) {
       <div class="pub-drawer__bar"><strong>${esc(name)}, ${L("texte d'origine", "original text")}</strong><button type="button" class="btn btn--secondary btn--sm" data-close>${L("Fermer", "Close")}</button></div>
       <div class="pub-drawer__body doc" id="pub-src"><p class="muted" style="padding:20px">${L("Chargement du texte", "Loading the text")}</p></div>
     </aside>`, "outils", { zone: "public" });
+  // Arrivée depuis la barre de l'accueil avec une question : on va droit à la réponse.
+  const asked = new URLSearchParams(location.search).get("q");
+  const target = asked && root.querySelector(`#q-${CSS.escape(asked)}`);
+  if (target) { target.classList.add("is-asked"); requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: "smooth" })); }
   const drawer = root.querySelector("#pub-drawer"), body = root.querySelector("#pub-src");
   let doc = null;
   const open = async (topic) => {
@@ -311,37 +487,48 @@ export async function renderPublicTool(root, id) {
   document.addEventListener("keydown", function onKey(e) { if (!document.body.contains(drawer)) return document.removeEventListener("keydown", onKey); if (e.key === "Escape") close(); });
 }
 
-// /tarifs : l'offre gratuite à côté de l'offre Pro. Aucun prix inventé : l'offre Pro est sur demande.
+// /tarifs : trois cartes de prix. Aucun montant inventé pour les offres payantes : elles sont sur devis.
+const CHECK = `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 export function renderPricing(root) {
   document.title = L("Tarifs, Aucteva", "Pricing, Aucteva");
-  const col = (name, price, sub, items, cta) => `
-    <div class="pub-plan">
-      <h2>${name}</h2>
-      <p class="pub-plan__price">${price}</p>
-      <p class="muted">${sub}</p>
-      <ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>
+  const plan = ({ name, who, price, unit, cta, items, featured, badge }) => `
+    <article class="plan${featured ? " plan--featured" : ""}">
+      ${badge ? `<span class="plan__badge">${badge}</span>` : ""}
+      <h2 class="plan__name">${name}</h2>
+      <p class="plan__who">${who}</p>
+      <p class="plan__price">${price}</p>
+      <p class="plan__unit">${unit}</p>
       ${cta}
-    </div>`;
+      <ul class="plan__list">${items.map((i) => `<li>${CHECK}<span>${i}</span></li>`).join("")}</ul>
+    </article>`;
   siteLayout(root, `
-    <section class="phero"><div class="wrap">
-      <div class="kicker">${L("Tarifs", "Pricing")}</div>
-      <h1>${L("Gratuit pour chacun, payant pour les entreprises", "Free for everyone, paid for by companies")}</h1>
-      <p class="phero__lead">${L("Les conditions d'un outil ne sont lues qu'une fois, puis servent à tout le monde. Les abonnements des entreprises financent la version gratuite.", "A tool's terms are read only once, then serve everyone. Company subscriptions pay for the free version.")}</p>
+    <section class="phero pub-pricing-hero"><div class="wrap">
+      <h1>${L("Gratuit pour chacun, payant pour les organisations", "Free for everyone, paid for by organisations")}</h1>
+      <p class="phero__lead">${L("Les conditions d'un outil ne sont lues qu'une fois, puis servent à tout le monde. Ce sont les organisations qui financent la version gratuite.", "A tool's terms are read only once, then serve everyone. Organisations pay for the free version.")}</p>
     </div></section>
-    <section class="pub-sec"><div class="wrap pub-plans">
-      ${col(L("Aucteva pour tous", "Aucteva for everyone"), L("Gratuit", "Free"), L("Pour les particuliers, les étudiants et les associations.", "For individuals, students and associations."), [
-        L("La bibliothèque des outils d'IA déjà lus", "The library of AI tools already read"),
-        L("La lecture de tout autre outil à partir de ses conditions, dans une limite quotidienne", "Reading of any other tool from its terms, within a daily limit"),
-        L("Des réponses en langage simple, chacune appuyée sur la citation exacte du texte", "Plain-language answers, each backed by the exact quote from the text"),
-        L("Le texte d'origine surligné, pour vérifier soi-même", "The original text highlighted, to check for yourself"),
-        L("Des conseils concrets pour se protéger", "Practical tips to protect yourself"),
-      ], `<a class="btn" href="/#outils">${L("Choisir un outil", "Pick a tool")}</a>`)}
-      ${col("Aucteva Pro", L("Sur demande", "On request"), L("Pour les entreprises, les cabinets et les administrations.", "For companies, law firms and public bodies."), [
-        L("Tout ce que comprend la version gratuite", "Everything in the free version"),
-        L("Une analyse du contrat au regard de l'usage prévu et des données concernées", "Contract analysis against the intended use and the data involved"),
-        L("Un avis d'autorisation et un niveau de vigilance, avec les conditions et l'avenant type", "An authorisation opinion and a vigilance level, with conditions and a model amendment"),
-        L("La validation par un avocat et la décision d'utilisation, tracées", "Lawyer validation and the usage decision, both recorded"),
-        L("Le registre des outils autorisés et le connecteur pour les assistants d'IA", "The register of authorised tools and the connector for AI assistants"),
-      ], `<a class="btn" href="/pro">${L("Découvrir Aucteva Pro", "Discover Aucteva Pro")}</a> <a class="btn btn--secondary" href="/demo">${t("nav.demo")}</a>`)}
+    <section class="pub-sec pub-sec--alt pub-pricing"><div class="wrap">
+      <div class="plans">
+        ${plan({ name: L("Pour tous", "For everyone"), who: L("Particuliers, étudiants, familles", "Individuals, students, families"), price: "0 €", unit: L("pour toujours, sans inscription", "forever, no sign-up"), cta: `<a class="btn btn--secondary plan__cta" href="/#outils">${L("Choisir un outil", "Pick a tool")}</a>`, items: [
+          L("La bibliothèque des outils d'IA déjà lus", "The library of AI tools already read"),
+          L("La lecture de tout autre outil, dans une limite quotidienne", "Reading of any other tool, within a daily limit"),
+          L("Des réponses simples, chacune appuyée sur la phrase exacte du contrat", "Plain answers, each backed by the exact sentence of the contract"),
+          L("Le texte d'origine surligné, pour vérifier soi-même", "The original text highlighted, to check for yourself"),
+          L("Des conseils concrets pour se protéger", "Practical tips to protect yourself"),
+        ] })}
+        ${plan({ name: "Aucteva Pro", who: L("Entreprises, cabinets, administrations", "Companies, law firms, public bodies"), price: L("Sur devis", "On quote"), unit: L("selon le nombre d'outils examinés", "depending on the number of tools reviewed"), featured: true, badge: L("Pour les entreprises", "For companies"), cta: `<a class="btn btn--light plan__cta" href="/pro">${L("Découvrir Aucteva Pro", "Discover Aucteva Pro")}</a>`, items: [
+          L("Tout ce que comprend l'offre gratuite", "Everything in the free plan"),
+          L("Une analyse du contrat au regard de l'usage prévu et des données concernées", "Contract analysis against the intended use and the data involved"),
+          L("Un avis d'autorisation, un niveau de vigilance et l'avenant type", "An authorisation opinion, a vigilance level and a model amendment"),
+          L("La validation par un avocat et la décision d'utilisation, tracées", "Lawyer validation and the usage decision, both recorded"),
+          L("Le registre des outils autorisés et le connecteur pour les assistants d'IA", "The register of authorised tools and the connector for AI assistants"),
+        ] })}
+        ${plan({ name: L("Écoles et associations", "Schools and associations"), who: L("Universités, lycées, associations", "Universities, schools, associations"), price: L("Sur devis", "On quote"), unit: L("ateliers et licence pour un campus", "workshops and a campus licence"), cta: `<a class="btn btn--secondary plan__cta" href="/#outils">${L("Voir la bibliothèque", "See the library")}</a>`, items: [
+          L("Tout ce que comprend l'offre gratuite", "Everything in the free plan"),
+          L("Des ateliers « Lis avant d'accepter » avec votre public", "\"Read before you accept\" workshops with your public"),
+          L("Les outils utilisés par vos membres, lus en priorité", "The tools your members use, read first"),
+          L("Des supports prêts à diffuser", "Ready-to-share materials"),
+        ] })}
+      </div>
+      <p class="small muted pub-plans-note">${L("Aucteva aide à comprendre un texte ; ce n'est pas un conseil juridique. Dans l'offre Pro, l'avis est validé par un avocat.", "Aucteva helps you understand a text; it is not legal advice. In the Pro plan, the opinion is validated by a lawyer.")}</p>
     </div></section>`, "tarifs", { zone: "public" });
 }
