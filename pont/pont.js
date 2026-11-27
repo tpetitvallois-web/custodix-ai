@@ -68,11 +68,47 @@ function lire(dossier) {
   });
 }
 
+// Santé du lecteur local. Un lecteur cassé (binaire illisible, non connecté) ne doit jamais réclamer de dossier :
+// il les ferait échouer alors que GitHub Actions, réveillé par le Worker à chaque dossier, peut les lire.
+// Tant que le lecteur est en panne, le pont ne réclame plus rien ; le Worker le voit hors ligne et GitHub prend le relais.
+const CHECK_OK_MS = Number(process.env.PONT_CHECK_OK_MS || 5 * 60 * 1000);
+const CHECK_KO_MS = Number(process.env.PONT_CHECK_KO_MS || 60 * 1000);
+let sante = { ok: false, at: 0, motif: "" };
+function verifierLecteur() {
+  return new Promise((resolve) => {
+    let out = "", fini = false;
+    const fin = (ok, motif) => { if (fini) return; fini = true; resolve({ ok, motif }); };
+    let child;
+    try { child = spawn(CLAUDE, ["--version"], { stdio: ["ignore", "pipe", "pipe"] }); } catch (e) { return fin(false, e.message); }
+    const t = setTimeout(() => { child.kill("SIGKILL"); fin(false, "pas de réponse à --version"); }, 30000);
+    child.stdout.on("data", (d) => { out += d; });
+    child.on("error", (e) => { clearTimeout(t); fin(false, `${e.code || ""} ${e.message}`.trim()); });
+    child.on("close", (code) => { clearTimeout(t); fin(code === 0 && /\d+\.\d+/.test(out), code === 0 ? `réponse inattendue : ${out.slice(0, 80)}` : `code ${code}`); });
+  });
+}
+const PAUSE_MS = Number(process.env.PONT_PAUSE_MS || 30 * 60 * 1000); // après une panne vue en pleine lecture (compte déconnecté...), --version peut répondre : on attend
+async function lecteurDisponible() {
+  if (Date.now() < (sante.pauseJusqua || 0)) return false;
+  const delai = sante.ok ? CHECK_OK_MS : CHECK_KO_MS;
+  if (Date.now() - sante.at < delai) return sante.ok;
+  const avant = sante.ok, r = await verifierLecteur();
+  sante = { ok: r.ok, at: Date.now(), motif: r.ok ? "" : r.motif };
+  if (!r.ok && (avant || !sante.signale)) { log(`lecteur local indisponible (${r.motif}) : aucun dossier réclamé, GitHub Actions prend le relais`); sante.signale = true; }
+  if (r.ok && !avant) log("lecteur local disponible");
+  return r.ok;
+}
+// Échec dû au lecteur lui-même (lancement impossible, compte non connecté) plutôt qu'au contrat.
+const panneLecteur = (e) => /EACCES|ENOENT|EPERM|ENOEXEC|spawn |code 12[67]\b|not logged in|please run \/login|invalid api key|oauth token|authentication/i.test(e.message || "");
+
 async function boucle() {
   log(`pont démarré sur ${BASE}${ONCE ? " (une passe)" : ""}`);
   let idle = 0, vide = null;
   for (;;) {
     try {
+      if (!(await lecteurDisponible())) {
+        if (ONCE) { log("lecteur indisponible, fin de la passe sans rien réclamer"); process.exitCode = 1; return; }
+        await sleep(CHECK_KO_MS); continue;
+      }
       const { dossier } = await api("/api/pont/suivant");
       if (!dossier) {
         if (ONCE) { vide ??= Date.now(); if (Date.now() - vide > ONCE_GRACE_MS) { log("file vide, fin de la passe"); return; } }
@@ -88,6 +124,8 @@ async function boucle() {
         log(`dossier ${dossier.id} : ${n} sujets lus en ${Math.round((duree || Date.now() - t0) / 1000)} s`);
       } catch (e) {
         log(`dossier ${dossier.id} : échec, ${e.message}`);
+        // Lecteur en panne : le dossier repart en file pour GitHub, et le pont arrête de réclamer jusqu'à ce que le lecteur réponde.
+        if (panneLecteur(e)) { sante = { ok: false, at: Date.now(), motif: e.message, signale: true, pauseJusqua: Date.now() + PAUSE_MS }; log(`lecteur local en panne : dossier ${dossier.id} rendu à la file, GitHub Actions prend le relais, nouvel essai dans ${Math.round(PAUSE_MS / 60000)} min`); }
         await api(`/api/pont/resultat/${dossier.id}`, { method: "POST", body: JSON.stringify({ erreur: e.message }) }).catch((e2) => log("renvoi impossible", e2.message));
       }
     } catch (e) {
