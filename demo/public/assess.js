@@ -1,4 +1,5 @@
 // Ouverture d'un dossier : parcours guidé (description, documents), suivi de l'analyse, conversation avec l'assistant.
+import { waitHTML, startWaitTicker } from "./wait.js";
 import { t, getLang } from "./i18n.js";
 import { MARK, api, esc, fmtInt, fmtSize, countWords, ICON, toast, session, avisPill, slug, go } from "./ui.js";
 import { shellLayout, invalidate } from "./shell.js";
@@ -349,7 +350,9 @@ export async function renderConversation(root, id) {
       + (c.statut === "erreur" ? `<article class="ent ent--ai"><div class="ent__body err">${L("La réponse a échoué", "The reply failed")} : ${esc(c.erreur || "")}. ${L("Renvoyez votre message.", "Send your message again.")}</div></article>` : "");
     if (busy() && c.phase === "recherche") {
       if (work) { work.stop(); work = null; }
-      waitEl.innerHTML = `<article class="ent ent--ai"><div class="ent__body"><p>${L("Aucteva cherche en ligne les conditions officielles de l'outil, puis les lira.", "Aucteva is looking up the tool's official terms online, then will read them.")}</p></div></article>`;
+      const lastU = [...c.messages].reverse().find((m) => m.role === "user");
+      waitEl.innerHTML = `<article class="ent ent--ai"><div class="ent__body">${waitHTML({ phase: "recherche", reading: false, searched: false, started: lastU?.at })}</div></article>`;
+      startWaitTicker();
     } else if (busy()) {
       if (!work) waitEl.innerHTML = "";
       const last = [...c.messages].reverse().find((m) => m.role === "user");

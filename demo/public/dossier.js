@@ -118,7 +118,7 @@ function paintAnalysis(body, d, texte) {
             <button type="button" aria-expanded="${dm.status === "dangereuse" || dm.status === "ambiguë"}"><span class="n">${i + 1}</span><span class="lbl">${esc(t(`dim.${dm.id}`))}</span>${clausePill(dm.status)}<span class="chev">${ICON.down}</span></button>
             <div class="dim__body">${dm.items.map((c) => {
               const k = statusKey(c);
-              return `<div class="topic"><div class="topic__h"><span>${esc(c.sujet)}</span>${clausePill(k)}</div>
+              return `<div class="topic${located.has(c.topic) ? " topic--go" : ""}"${located.has(c.topic) ? ` data-topic="${esc(c.topic)}"` : ""}><div class="topic__h"><span>${esc(c.sujet)}</span>${clausePill(k)}</div>
                 ${c.note ? `<p class="topic__note">${esc(c.note)}</p>` : ""}
                 ${c.citation ? `<q lang="${esc((L2?.langue || "").startsWith("angl") ? "en" : "fr")}">${esc(c.citation)}</q>
                   <div class="topic__f"><span>${located.has(c.topic) ? ref(c.topic) : t("ws.notLocated")}</span>${located.has(c.topic) ? `<button type="button" class="link-btn" data-go="${esc(c.topic)}">${t("ws.locate")}</button>` : ""}</div>`
@@ -155,6 +155,16 @@ function paintAnalysis(body, d, texte) {
     if (getComputedStyle(body.querySelector(".pane--doc")).position === "sticky") scrollWithin(docEl, mark); else { mark.scrollIntoView({ block: "center" }); }
   };
   body.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => focus(b.dataset.go)));
+  // Ouvrir un domaine amène directement le texte au premier passage cité ; cliquer sur une observation amène à son passage.
+  const mark = (topic) => body.querySelectorAll(".topic--go").forEach((x) => x.classList.toggle("is-cur", x.dataset.topic === topic));
+  body.querySelectorAll(".dim > button").forEach((btn) => btn.addEventListener("click", () => {
+    const first = btn.parentElement.classList.contains("is-open") && btn.parentElement.querySelector(".topic--go");
+    if (first) { focus(first.dataset.topic, { mobile: false }); mark(first.dataset.topic); }
+  }));
+  body.querySelectorAll(".topic--go").forEach((tp) => tp.addEventListener("click", (e) => {
+    if (e.target.closest("a, button, summary, details")) return;
+    focus(tp.dataset.topic, { mobile: false }); mark(tp.dataset.topic);
+  }));
   // Clic sur un passage surligné : ouvre le domaine correspondant.
   docEl.addEventListener("click", (e) => {
     const mk = e.target.closest(".cite"); if (!mk) return;

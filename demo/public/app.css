@@ -1040,3 +1040,25 @@ body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 {
 @media (max-width: 760px) { .cmsg__av { display: none; } .cmsg__b { max-width: 100%; } }
 .cmsg__docs a, .cmsg__docs span { font-size: 12.5px; background: rgba(255,255,255,.12); color: #fff; border-radius: 999px; padding: 3px 10px; text-decoration: none; }
 .cmsg__docs a:hover { background: rgba(255,255,255,.22); }
+/* Suivi d'attente animé des conversations */
+.wp { display: grid; gap: 12px; min-width: min(460px, 100%); }
+.wp__bar { position: relative; height: 6px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
+.wp__bar i { position: absolute; inset: 0 auto 0 0; width: 4%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), #2AA3CC); transition: width .5s var(--ease); }
+.wp__bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); transform: translateX(-100%); animation: wpShine 1.6s infinite; }
+@keyframes wpShine { to { transform: translateX(100%); } }
+.wp__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wp__steps li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--muted); transition: color .2s; }
+.wp__steps li.is-active { color: var(--ink); font-weight: 600; }
+.wp__steps li.is-done { color: var(--ink-2); }
+.wp__dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-2); position: relative; }
+.is-active .wp__dot { border-color: rgba(0,119,163,.25); border-top-color: var(--blue); animation: wpSpin .8s linear infinite; }
+.is-done .wp__dot { border-color: var(--ok); background: var(--ok); }
+.is-done .wp__dot::after { content: ""; position: absolute; left: 4.5px; top: 1.5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+@keyframes wpSpin { to { transform: rotate(360deg); } }
+.wp__time { margin: 0; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wp__est { margin-left: 8px; }
+@media (prefers-reduced-motion: reduce) { .wp__bar::after, .is-active .wp__dot { animation: none; } }
+/* Espace d'analyse : une observation se clique pour amener le texte à son passage */
+.topic--go { cursor: pointer; border-radius: 12px; transition: background .15s; }
+.topic--go:hover { background: var(--off); }
+.topic--go.is-cur { background: var(--review-bg); box-shadow: inset 3px 0 0 var(--blue); }
