@@ -8,19 +8,22 @@ import { askBar, startConversation, EXAMPLES } from "./ask.js";
 
 const DIM_IDS = ["training", "retention", "transfer", "subprocessors", "security", "liability", "oversight", "transparency"];
 
-export function siteLayout(root, inner, active = "") {
+// Deux zones sous une seule marque : « Aucteva pour tous » (accueil, gratuit) et « Aucteva Pro » (entreprises, /pro et ses pages).
+export function siteLayout(root, inner, active = "", { zone = "pro" } = {}) {
+  const EN = getLang() === "en", cur = (k) => (k === active ? ' aria-current="page"' : "");
+  const pub = zone === "public";
+  const nav = pub
+    ? `<a href="/#outils"${cur("outils")}>${EN ? "Tool library" : "Bibliothèque"}</a><a href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a><a class="only-m" href="/pro">Aucteva Pro</a>`
+    : `<a href="/">${EN ? "For everyone" : "Pour tous"}</a>${PAGES.map(([k, l]) => `<a href="/${k}"${cur(k)}>${t(l)}</a>`).join("")}<a href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a>`;
   root.innerHTML = `
-    <a class="skip" href="#contenu">${getLang() === "en" ? "Skip to content" : "Aller au contenu"}</a>
+    <a class="skip" href="#contenu">${EN ? "Skip to content" : "Aller au contenu"}</a>
     <header class="sitebar" id="sitebar">
       <div class="wrap sitebar__in">
-        <a class="home" href="/" aria-label="Aucteva, accueil">${LOGO}</a>
-        <nav class="sitenav" aria-label="${getLang() === "en" ? "Main" : "Principale"}">
-          <a href="/lire"${active === "lire" ? ' aria-current="page"' : ""}>${getLang() === "en" ? "For everyone" : "Pour tous"}</a>
-          ${PAGES.map(([k, l]) => `<a href="/${k}"${k === active ? ' aria-current="page"' : ""}>${t(l)}</a>`).join("")}
-        </nav>
+        <a class="home" href="${pub ? "/" : "/pro"}" aria-label="${pub ? "Aucteva, accueil" : "Aucteva Pro, accueil"}">${LOGO}${pub ? "" : `<span class="logo-pro">Pro</span>`}</a>
+        <nav class="sitenav" aria-label="${EN ? "Main" : "Principale"}">${nav}</nav>
         <div class="sitebar__actions">
           <button type="button" class="langbtn" data-lang aria-label="${t("lang.switch")}">${t("lang.code")}</button>
-          <a class="btn btn--light btn--sm" href="/demo">${t("nav.demo")}</a>
+          ${pub ? `<a class="btn btn--light btn--sm" href="/pro">Aucteva Pro</a>` : `<a class="btn btn--light btn--sm" href="/demo">${t("nav.demo")}</a>`}
           <button type="button" class="sitebar__menu" aria-expanded="false" aria-controls="sitebar" aria-label="Menu">${ICON.menu}</button>
         </div>
       </div>
@@ -28,8 +31,8 @@ export function siteLayout(root, inner, active = "") {
     <main id="contenu" class="site">${inner}</main>
     <footer class="sitefoot">
       <div class="wrap sitefoot__in">
-        <div>${LOGO}<p style="max-width:520px;margin:0">${t("footer.line")}</p></div>
-        <nav aria-label="Footer"><a href="/app">${t("nav.app")}</a><a href="/app/connecteur">${t("footer.connector")}</a><a href="/conditions">${t("footer.terms")}</a><a href="/confidentialite">${t("footer.privacy")}</a></nav>
+        <div>${LOGO}<p style="max-width:520px;margin:0">${pub ? (EN ? "Aucteva for everyone: understand what you accept when you use an AI tool. Aucteva helps you understand a text; it is not legal advice." : "Aucteva pour tous : comprendre ce que l'on accepte en utilisant un outil d'IA. Aucteva aide à comprendre un texte ; ce n'est pas un conseil juridique.") : t("footer.line")}</p></div>
+        <nav aria-label="Footer">${pub ? `<a href="/pro">Aucteva Pro</a><a href="/tarifs">${EN ? "Pricing" : "Tarifs"}</a>` : `<a href="/">${EN ? "Aucteva for everyone" : "Aucteva pour tous"}</a><a href="/app">${t("nav.app")}</a><a href="/app/connecteur">${t("footer.connector")}</a>`}<a href="/conditions">${t("footer.terms")}</a><a href="/confidentialite">${t("footer.privacy")}</a></nav>
       </div>
     </footer>`;
   root.querySelector("[data-lang]").addEventListener("click", () => { setLang(getLang() === "en" ? "fr" : "en"); rerender(); });
@@ -430,11 +433,11 @@ const LEGAL = {
 export function renderLegal(root, key) {
   const p = LEGAL[key];
   document.title = `${p.titre}, Aucteva`;
-  siteLayout(root, `<div class="wrap page"><article class="legal"><div class="page__head"><h1>${p.titre}</h1>${getLang() === "en" ? `<p>This page is available in French only.</p>` : ""}</div>${p.corps}<p style="margin-top:32px"><a class="btn btn--secondary" href="/">${t("nf.home")}</a></p></article></div>`);
+  siteLayout(root, `<div class="wrap page"><article class="legal"><div class="page__head"><h1>${p.titre}</h1>${getLang() === "en" ? `<p>This page is available in French only.</p>` : ""}</div>${p.corps}<p style="margin-top:32px"><a class="btn btn--secondary" href="/">${t("nf.home")}</a></p></article></div>`, "", { zone: "public" });
   window.scrollTo(0, 0);
 }
 
 export function renderNotFound(root) {
   document.title = `${t("nf.title")}, Aucteva`;
-  siteLayout(root, `<div class="wrap page"><div class="page__head"><h1>${t("nf.title")}</h1><p>${t("nf.body")}</p></div><p><a class="btn" href="/">${t("nf.home")}</a> <a class="btn btn--secondary" href="/app/registre">${t("app.registry")}</a></p></div>`);
+  siteLayout(root, `<div class="wrap page"><div class="page__head"><h1>${t("nf.title")}</h1><p>${t("nf.body")}</p></div><p><a class="btn" href="/">${t("nf.home")}</a> <a class="btn btn--secondary" href="/app/registre">${t("app.registry")}</a></p></div>`, "", { zone: "public" });
 }

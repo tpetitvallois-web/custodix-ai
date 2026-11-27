@@ -849,3 +849,19 @@ p { margin: 0 0 12px; }
   .pub-q__head { flex-direction: column; gap: 8px; }
   .pub-sec { padding: 40px 0 56px; }
 }
+/* Deux zones : bouton Aucteva Pro dans la barre grand public, mention Pro dans la barre entreprise, page Tarifs. */
+.logo-pro { margin-left: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--mint); border: 1px solid rgba(145,221,208,.5); border-radius: 4px; padding: 1px 6px; vertical-align: middle; }
+.sitebar a.home { display: inline-flex; align-items: center; }
+.sitenav .only-m { display: none; }
+@media (max-width: 900px) { .sitenav .only-m { display: block; } }
+.pub-pro { padding: 64px 0; }
+.pub-pro__in { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: center; }
+.pub-pro h2 { font-size: 28px; color: #fff; }
+.pub-pro__cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.pub-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+.pub-plan { border-top: 2px solid var(--navy); padding-top: 22px; }
+.pub-plan h2 { font-size: 24px; }
+.pub-plan__price { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin: 10px 0 4px; }
+.pub-plan ul { margin: 18px 0 24px; padding-left: 18px; color: var(--ink-2); }
+.pub-plan li + li { margin-top: 8px; }
+@media (max-width: 760px) { .pub-pro__in, .pub-plans { grid-template-columns: 1fr; } .pub-pro__cta { justify-content: flex-start; } }

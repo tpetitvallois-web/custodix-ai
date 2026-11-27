@@ -1,7 +1,7 @@
 // Aucteva pour tous (/lire) : ce que l'on accepte vraiment en utilisant un outil d'IA, en langage simple.
 // Chaque réponse s'appuie sur la citation exacte, retrouvée mot pour mot dans le texte, que l'on peut vérifier soi-même.
 // Les statuts viennent de la lecture du contrat (vérifiée par le serveur) ; les conseils sont fixes, écrits à la main, par sujet et par statut.
-import { getLang } from "./i18n.js";
+import { getLang, t } from "./i18n.js";
 import { api, esc, go } from "./ui.js";
 import { TOPICS } from "./engine.js";
 import { fold, locate, renderDoc, scrollWithin } from "./doc.js";
@@ -162,7 +162,7 @@ export function renderPublic(root) {
       <h1>${L("Ce que tu acceptes vraiment en utilisant une IA", "What you really accept when you use an AI")}</h1>
       <p class="phero__lead">${L("Aucteva lit en entier les conditions d'utilisation des outils d'IA et répond en langage simple. Chaque réponse renvoie à la phrase exacte du texte, pour que tu vérifies au lieu de nous croire sur parole.", "Aucteva reads the full terms of use of AI tools and answers in plain language. Every answer points to the exact sentence in the text, so you can check it instead of taking our word for it.")}</p>
     </div></section>
-    <section class="pub-sec"><div class="wrap">
+    <section class="pub-sec" id="outils"><div class="wrap">
       <div class="pub-head"><h2>${L("Choisis un outil", "Pick a tool")}</h2><p class="muted">${L("Ces textes ont déjà été lus. Les chiffres comptent les points à risque et les points flous relevés dans chaque texte.", "These texts have already been read. The figures count the risky and unclear points found in each text.")}</p></div>
       ${LIBRARY.map((g) => `
         <h3 class="pub-group">${L(...g.group)}</h3>
@@ -186,7 +186,14 @@ export function renderPublic(root) {
         <button class="btn" type="submit">${L("Lire ce texte", "Read this text")}</button>
         <p class="pub-err" role="alert" hidden></p>
       </form>
-    </div></section>`, "lire");
+    </div></section>
+    <section class="sec sec--navy pub-pro"><div class="wrap pub-pro__in">
+      <div>
+        <h2>${L("Tu choisis des outils d'IA pour une entreprise ?", "Choosing AI tools for a company?")}</h2>
+        <p class="sec__lead">${L("Aucteva Pro lit le contrat au regard de l'usage prévu, prépare un avis d'autorisation à faire valider par un avocat et tient le registre des décisions.", "Aucteva Pro reads the contract against the intended use, prepares an authorisation opinion for a lawyer to validate and keeps the register of decisions.")}</p>
+      </div>
+      <div class="pub-pro__cta"><a class="btn btn--light btn--lg" href="/pro">${L("Découvrir Aucteva Pro", "Discover Aucteva Pro")}</a><a class="btn btn--outline-light btn--lg" href="/tarifs">${L("Comparer les offres", "Compare plans")}</a></div>
+    </div></section>`, "", { zone: "public" });
   // Compteurs de la bibliothèque, remplis au fil de l'eau.
   root.querySelectorAll(".pub-tool").forEach(async (a) => {
     const slot = a.querySelector("[data-count]");
@@ -221,7 +228,7 @@ export function renderPublicWait(root, id) {
   document.title = L("Lecture en cours, Aucteva", "Reading, Aucteva");
   siteLayout(root, `
     <section class="pub-sec"><div class="wrap pub-wait">
-      <a class="pub-back" href="/lire">${L("Tous les outils", "All tools")}</a>
+      <a class="pub-back" href="/#outils">${L("Tous les outils", "All tools")}</a>
       <h1>${L("Lecture du texte en cours", "Reading the text")}</h1>
       <p class="muted" id="w-state">${L("Le texte est en file d'attente.", "The text is queued.")}</p>
       <ol class="pub-steps">
@@ -230,7 +237,7 @@ export function renderPublicWait(root, id) {
         <li>${L("Réponses en langage simple", "Answers in plain language")}</li>
       </ol>
       <p class="muted small">${L("Tu peux garder cette page ouverte : elle s'affichera toute seule dès que la lecture sera terminée, en général en une à deux minutes.", "You can keep this page open: it will show the result as soon as the reading is done, usually within one to two minutes.")}</p>
-    </div></section>`, "lire");
+    </div></section>`, "outils", { zone: "public" });
   const state = root.querySelector("#w-state");
   const poll = async () => {
     try {
@@ -246,9 +253,9 @@ export function renderPublicWait(root, id) {
 
 // /lire/ID : la fiche d'un outil, question par question, avec le texte source à portée de clic.
 export async function renderPublicTool(root, id) {
-  siteLayout(root, `<section class="pub-sec"><div class="wrap"><p class="muted">${L("Chargement", "Loading")}</p></div></section>`, "lire");
+  siteLayout(root, `<section class="pub-sec"><div class="wrap"><p class="muted">${L("Chargement", "Loading")}</p></div></section>`, "outils", { zone: "public" });
   let d;
-  try { d = await getDossier(id); } catch (x) { return siteLayout(root, `<section class="pub-sec"><div class="wrap"><a class="pub-back" href="/lire">${L("Tous les outils", "All tools")}</a><h1>${L("Introuvable", "Not found")}</h1><p class="muted">${esc(x.message)}</p></div></section>`, "lire"); }
+  try { d = await getDossier(id); } catch (x) { return siteLayout(root, `<section class="pub-sec"><div class="wrap"><a class="pub-back" href="/#outils">${L("Tous les outils", "All tools")}</a><h1>${L("Introuvable", "Not found")}</h1><p class="muted">${esc(x.message)}</p></div></section>`, "outils", { zone: "public" }); }
   if (d.statut !== "termine" || !d.resultat) return go(`/lire/attente/${id}`, { replace: true });
   const r = d.resultat, f = findingsOf(r), c = countOf(f), name = nameOf(id, d), lec = r.lecture || {};
   const cit = lec.citations || {};
@@ -258,7 +265,7 @@ export async function renderPublicTool(root, id) {
   const sorted = [...f].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || QUESTIONS.findIndex((q) => q.topic === a.topic) - QUESTIONS.findIndex((q) => q.topic === b.topic));
   siteLayout(root, `
     <section class="pub-sec pub-tool-page"><div class="wrap">
-      <a class="pub-back" href="/lire">${L("Tous les outils", "All tools")}</a>
+      <a class="pub-back" href="/#outils">${L("Tous les outils", "All tools")}</a>
       <h1 class="pub-title">${esc(name)}</h1>
       <p class="pub-meta">${esc(docOf(id, d))}${words ? `, ${new Intl.NumberFormat(en() ? "en-GB" : "fr-FR").format(words)} ${L("mots lus en entier", "words read in full")}` : ""}${src ? `. <a href="${esc(src)}" target="_blank" rel="noopener">${L("Texte d'origine", "Original text")}</a>` : ""}</p>
       <div class="pub-summary">
@@ -279,7 +286,7 @@ export async function renderPublicTool(root, id) {
     <aside class="pub-drawer" id="pub-drawer" aria-hidden="true" aria-label="${L("Texte d'origine", "Original text")}">
       <div class="pub-drawer__bar"><strong>${esc(name)}, ${L("texte d'origine", "original text")}</strong><button type="button" class="btn btn--secondary btn--sm" data-close>${L("Fermer", "Close")}</button></div>
       <div class="pub-drawer__body doc" id="pub-src"><p class="muted" style="padding:20px">${L("Chargement du texte", "Loading the text")}</p></div>
-    </aside>`, "lire");
+    </aside>`, "outils", { zone: "public" });
   const drawer = root.querySelector("#pub-drawer"), body = root.querySelector("#pub-src");
   let doc = null;
   const open = async (topic) => {
@@ -302,4 +309,39 @@ export async function renderPublicTool(root, id) {
   root.querySelectorAll("[data-see]").forEach((b) => b.addEventListener("click", () => open(b.dataset.see)));
   drawer.querySelector("[data-close]").addEventListener("click", close);
   document.addEventListener("keydown", function onKey(e) { if (!document.body.contains(drawer)) return document.removeEventListener("keydown", onKey); if (e.key === "Escape") close(); });
+}
+
+// /tarifs : l'offre gratuite à côté de l'offre Pro. Aucun prix inventé : l'offre Pro est sur demande.
+export function renderPricing(root) {
+  document.title = L("Tarifs, Aucteva", "Pricing, Aucteva");
+  const col = (name, price, sub, items, cta) => `
+    <div class="pub-plan">
+      <h2>${name}</h2>
+      <p class="pub-plan__price">${price}</p>
+      <p class="muted">${sub}</p>
+      <ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>
+      ${cta}
+    </div>`;
+  siteLayout(root, `
+    <section class="phero"><div class="wrap">
+      <div class="kicker">${L("Tarifs", "Pricing")}</div>
+      <h1>${L("Gratuit pour chacun, payant pour les entreprises", "Free for everyone, paid for by companies")}</h1>
+      <p class="phero__lead">${L("Les conditions d'un outil ne sont lues qu'une fois, puis servent à tout le monde. Les abonnements des entreprises financent la version gratuite.", "A tool's terms are read only once, then serve everyone. Company subscriptions pay for the free version.")}</p>
+    </div></section>
+    <section class="pub-sec"><div class="wrap pub-plans">
+      ${col(L("Aucteva pour tous", "Aucteva for everyone"), L("Gratuit", "Free"), L("Pour les particuliers, les étudiants et les associations.", "For individuals, students and associations."), [
+        L("La bibliothèque des outils d'IA déjà lus", "The library of AI tools already read"),
+        L("La lecture de tout autre outil à partir de ses conditions, dans une limite quotidienne", "Reading of any other tool from its terms, within a daily limit"),
+        L("Des réponses en langage simple, chacune appuyée sur la citation exacte du texte", "Plain-language answers, each backed by the exact quote from the text"),
+        L("Le texte d'origine surligné, pour vérifier soi-même", "The original text highlighted, to check for yourself"),
+        L("Des conseils concrets pour se protéger", "Practical tips to protect yourself"),
+      ], `<a class="btn" href="/#outils">${L("Choisir un outil", "Pick a tool")}</a>`)}
+      ${col("Aucteva Pro", L("Sur demande", "On request"), L("Pour les entreprises, les cabinets et les administrations.", "For companies, law firms and public bodies."), [
+        L("Tout ce que comprend la version gratuite", "Everything in the free version"),
+        L("Une analyse du contrat au regard de l'usage prévu et des données concernées", "Contract analysis against the intended use and the data involved"),
+        L("Un avis d'autorisation et un niveau de vigilance, avec les conditions et l'avenant type", "An authorisation opinion and a vigilance level, with conditions and a model amendment"),
+        L("La validation par un avocat et la décision d'utilisation, tracées", "Lawyer validation and the usage decision, both recorded"),
+        L("Le registre des outils autorisés et le connecteur pour les assistants d'IA", "The register of authorised tools and the connector for AI assistants"),
+      ], `<a class="btn" href="/pro">${L("Découvrir Aucteva Pro", "Discover Aucteva Pro")}</a> <a class="btn btn--secondary" href="/demo">${t("nav.demo")}</a>`)}
+    </div></section>`, "tarifs", { zone: "public" });
 }

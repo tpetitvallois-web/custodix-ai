@@ -4,7 +4,7 @@ import { renderLanding, renderProduct, renderHow, renderCases, renderSecurity, r
 import { renderOverview, renderTools, renderAssessments, renderQueue, renderRegistry, renderSettings, renderConnector } from "./shell.js";
 import { renderNew, renderProgress, renderConversation, clearTimers } from "./assess.js";
 import { renderDossier } from "./dossier.js";
-import { renderPublic, renderPublicTool, renderPublicWait, clearPublicTimers } from "./public.js";
+import { renderPublic, renderPublicTool, renderPublicWait, renderPricing, clearPublicTimers } from "./public.js";
 
 const root = document.getElementById("root");
 const SITE = "https://aucteva.pages.dev";
@@ -27,7 +27,11 @@ function route() {
   const p = path.split("/").filter(Boolean);
   const id = (p[2] || "").toUpperCase();
   document.body.dataset.zone = p[0] === "app" ? "app" : "site";
-  if (!p.length) return renderLanding(root);
+  if (path === "/lire") { history.replaceState(null, "", "/" + location.hash); }
+  // Accueil = Aucteva pour tous ; la version entreprise vit sur /pro.
+  if (!p.length) return renderPublic(root);
+  if (p[0] === "pro" && p.length === 1) return renderLanding(root);
+  if (p[0] === "tarifs" && p.length === 1) return renderPricing(root);
   if (PAGES[p[0]] && p.length === 1) return PAGES[p[0]](root);
   if (p[0] === "demo" && p.length === 1) return renderDemo(root);
   // Aucteva pour tous : /lire, /lire/ID, /lire/attente/ID.

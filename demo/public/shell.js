@@ -22,9 +22,9 @@ export function shellLayout(root, current, { flush = false } = {}) {
   root.innerHTML = `
     <a class="skip" href="#vue">${getLang() === "en" ? "Skip to content" : "Aller au contenu"}</a>
     <div class="shell" id="shell">
-      <div class="topm"><a class="home" href="/" style="color:#fff;text-decoration:none">${LOGO}</a><button type="button" id="menu" aria-label="Menu" aria-expanded="false">${ICON.menu}</button></div>
+      <div class="topm"><a class="home" href="/pro" style="color:#fff;text-decoration:none">${LOGO}</a><button type="button" id="menu" aria-label="Menu" aria-expanded="false">${ICON.menu}</button></div>
       <aside class="side" aria-label="${getLang() === "en" ? "Application" : "Application"}">
-        <a class="home" href="/">${LOGO}</a>
+        <a class="home" href="/pro">${LOGO}</a>
         <nav class="side__nav">
           ${NAV.map(([k, h, i]) => `<a href="${h}"${k === current ? ' aria-current="page"' : ""}>${i}<span>${t(`app.${k}`)}</span>${k === "queue" && pending ? `<span class="count">${pending}</span>` : ""}</a>`).join("")}
           <div class="side__sep"></div>
@@ -33,7 +33,7 @@ export function shellLayout(root, current, { flush = false } = {}) {
         <div class="side__foot">
           <span class="side__badge">${t("app.demoBadge")}</span>
           <button type="button" class="langbtn" data-lang>${t("lang.code")}</button>
-          <a href="/">${ICON.back}${t("app.site")}</a>
+          <a href="/pro">${ICON.back}${t("app.site")}</a>
         </div>
       </aside>
       <main class="main${flush ? " main--flush" : ""}" id="vue"></main>
