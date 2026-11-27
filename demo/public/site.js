@@ -138,23 +138,23 @@ const SC_LABEL = () => ({ marketing: en() ? "Marketing content" : "Contenus mark
 const PAGES = [["produit", "nav.product", "more.product"], ["fonctionnement", "nav.how", "more.how"], ["cas-usage", "nav.cases", "more.cases"], ["securite", "nav.security", "more.security"]];
 
 const pageHero = (kicker, title, lead) => `
-  <section class="phero"><div class="wrap"><div class="hero__line" aria-hidden="true"></div><div class="kicker">${kicker}</div><h1>${title}</h1><p class="phero__lead">${lead}</p></div></section>`;
+  <section class="phero"><div class="wrap"><div class="hero__line" aria-hidden="true"></div><h1>${title}</h1><p class="phero__lead">${lead}</p></div></section>`;
 
 const secProblem = () => `
   <section class="sec"><div class="wrap">
-    <div class="kicker">${t("pb.kicker")}</div><h2>${t("pb.title")}</h2><p class="sec__lead">${t("pb.body")}</p>
+    <h2>${t("pb.title")}</h2><p class="sec__lead">${t("pb.body")}</p>
     <div class="cols3">${["a", "b", "c"].map((k) => `<div><h3>${t(`pb.${k}.t`)}</h3><p>${t(`pb.${k}.d`)}</p></div>`).join("")}</div>
   </div></section>`;
 
 const secHow = () => `
   <section class="sec sec--tint"><div class="wrap">
-    <div class="kicker">${t("how.kicker")}</div><h2>${t("how.title")}</h2>
+    <h2>${t("how.title")}</h2>
     <div class="steps4">${[1, 2, 3, 4].map((i) => `<div><span class="n">${i}</span><h3>${t(`how.${i}.t`)}</h3><p>${t(`how.${i}.d`)}</p></div>`).join("")}</div>
   </div></section>`;
 
 const secWays = (tint = false) => `
   <section class="sec${tint ? " sec--tint" : ""}"><div class="wrap">
-    <div class="kicker">${t("ways.kicker")}</div><h2>${t("ways.title")}</h2>
+    <h2>${t("ways.title")}</h2>
     <div class="ways">
       <a class="way way--main" href="/app/nouveau"><span class="way__tag">${t("way.reco")}</span><span class="way__ic">${ICON.chat}</span><h3>${t("way.chat.t")}</h3><p>${t("way.chat.d")}</p><span class="way__go">${t("way.chat.cta")}${ICON.arrow}</span></a>
       <a class="way" href="/app/connecteur"><span class="way__ic">${ICON.plug}</span><h3>${t("way.mcp.t")}</h3><p>${t("way.mcp.d")}</p><span class="way__go">${t("way.mcp.cta")}${ICON.arrow}</span></a>
@@ -164,7 +164,7 @@ const secWays = (tint = false) => `
 
 const secPreview = (tabs = true) => `
   <section class="sec"><div class="wrap">
-    <div class="kicker">${t("pv.kicker")}</div><h2>${t("pv.title")}</h2><p class="sec__lead">${t("pv.body")}</p>
+    <h2>${t("pv.title")}</h2><p class="sec__lead">${t("pv.body")}</p>
     ${tabs ? `<div class="tabs" role="tablist" style="margin:32px 0 16px">${SCENARIOS.map((s, i) => `<button type="button" role="tab" aria-selected="${i === 1}" data-scn="${s.id}">${esc(SC_LABEL()[s.id])} · ${esc(s.tool)}</button>`).join("")}</div>` : `<div style="height:32px"></div>`}
     <div id="pv-mock"></div>
     <p style="margin-top:16px"><a class="btn btn--secondary" href="/demo">${t("pv.open")}</a></p>
@@ -181,24 +181,24 @@ const bindPreview = (root) => {
 
 const secDims = () => `
   <section class="sec sec--tint"><div class="wrap">
-    <div class="kicker">${t("dim.kicker")}</div><h2>${t("dim.title")}</h2>
+    <h2>${t("dim.title")}</h2>
     <div class="dims8">${DIM_IDS.map((d, i) => `<div><span class="n">${i + 1}</span><h3>${t(`dim.${d}`)}</h3><p>${t(`dim.${d}.d`)}</p></div>`).join("")}</div>
     <p class="note">${t("dim.note")}</p>
   </div></section>`;
 
 const secRoles = () => `
   <section class="sec sec--navy"><div class="wrap">
-    <div class="kicker">${t("roles.kicker")}</div><h2>${t("roles.title")}</h2>
+    <h2>${t("roles.title")}</h2>
     <div class="roles3">
-      <div><div class="who">IA</div><h3>${t("roles.ai.t")}</h3><p>${t("roles.ai.d")}</p></div>
-      <div><div class="who">${en() ? "Lawyer" : "Avocat"}</div><h3>${t("roles.law.t")}</h3><p>${t("roles.law.d")}</p></div>
-      <div><div class="who">${en() ? "Company" : "Entreprise"}</div><h3>${t("roles.co.t")}</h3><p>${t("roles.co.d")}</p></div>
+      <div><h3>${t("roles.ai.t")}</h3><p>${t("roles.ai.d")}</p></div>
+      <div><h3>${t("roles.law.t")}</h3><p>${t("roles.law.d")}</p></div>
+      <div><h3>${t("roles.co.t")}</h3><p>${t("roles.co.d")}</p></div>
     </div>
   </div></section>`;
 
 const secRegistry = () => `
   <section class="sec"><div class="wrap split">
-    <div><div class="kicker">${t("reg.kicker")}</div><h2>${t("reg.title")}</h2><p class="sec__lead">${t("reg.body")}</p><p style="margin-top:24px"><a class="btn btn--secondary" href="/app/registre">${t("reg.open")}</a></p></div>
+    <div><h2>${t("reg.title")}</h2><p class="sec__lead">${t("reg.body")}</p><p style="margin-top:24px"><a class="btn btn--secondary" href="/app/registre">${t("reg.open")}</a></p></div>
     <div><div id="reg-mini"><span class="sk" style="height:180px"></span></div><p class="note">${t("reg.live")}</p></div>
   </div></section>`;
 
@@ -213,19 +213,19 @@ const bindRegistry = (root) => {
 
 const secLimits = (tint = true, items = [1, 2, 3, 4, 5]) => `
   <section class="sec${tint ? " sec--tint" : ""}"><div class="wrap">
-    <div class="kicker">${t("sec.kicker")}</div><h2>${t("sec.title")}</h2>
+    <h2>${t("sec.title")}</h2>
     <div class="sec5">${items.map((i) => `<div><h3>${i === 5 ? `${ICON.lock}` : ""}${t(`sec.${i}.t`)}</h3><p>${t(`sec.${i}.d`)}</p></div>`).join("")}</div>
   </div></section>`;
 
 const secCta = () => `
   <section class="sec sec--navy"><div class="wrap">
-    <div class="kicker">${t("cta.kicker")}</div><h2>${t("cta.title")}</h2><p class="sec__lead">${t("cta.body")}</p>
+    <h2>${t("cta.title")}</h2><p class="sec__lead">${t("cta.body")}</p>
     <div class="cta-band"><a class="btn btn--light btn--lg" href="/app/nouveau">${t("way.chat.cta")}</a><a class="btn btn--outline-light btn--lg" href="/demo">${t("cta.demo")}</a><a class="btn btn--outline-light btn--lg" href="/app/connecteur">${t("cta.mcp")}</a></div>
   </div></section>`;
 
 const secMore = (current) => `
   <section class="sec"><div class="wrap">
-    <div class="kicker">${t("more.kicker")}</div>
+    
     <div class="more">${PAGES.filter(([k]) => k !== current).map(([k, title, d]) => `<a href="/${k}"><strong>${t(title)}</strong><span>${t(d)}</span><span class="more__go">${ICON.arrow}</span></a>`).join("")}</div>
   </div></section>`;
 
@@ -287,7 +287,7 @@ export function renderCases(root) {
     <section class="sec"><div class="wrap"><div class="cases">${cards}</div><p class="disclaimer" style="margin-top:20px">${t("demo.disclaimer")}</p></div></section>
     ${secPreview(true).replace('class="sec"', 'class="sec sec--tint"')}
     <section class="sec"><div class="wrap">
-      <div class="kicker">${t("cases.real.kicker")}</div><h2>${t("cases.real.title")}</h2><p class="sec__lead">${t("cases.real.body")}</p>
+      <h2>${t("cases.real.title")}</h2><p class="sec__lead">${t("cases.real.body")}</p>
       <div id="real" style="margin-top:28px"><span class="sk" style="height:120px"></span></div>
     </div></section>
     ${secMore("cas-usage")}${secCta()}`, "cas-usage");
@@ -306,12 +306,12 @@ export function renderSecurity(root) {
   document.title = `${t("nav.security")}, Aucteva`;
   siteLayout(root, `${pageHero(t("nav.security"), t("secp.title"), t("secp.lead"))}
     <section class="sec"><div class="wrap">
-      <div class="kicker">${t("secp.ai.kicker")}</div><h2>${t("secp.ai.title")}</h2>
+      <h2>${t("secp.ai.title")}</h2>
       <div class="sec5">${[1, 2, 3, 4].map((i) => `<div><h3>${t(`secp.ai.${i}.t`)}</h3><p>${t(`secp.ai.${i}.d`)}</p></div>`).join("")}</div>
     </div></section>
     ${secLimits(true, [3, 4, 5])}
     <section class="sec"><div class="wrap split">
-      <div><div class="kicker">${t("secp.data.kicker")}</div><h2>${t("secp.data.title")}</h2><p style="margin-top:24px"><a class="btn btn--secondary" href="/confidentialite">${t("secp.data.link")}</a></p></div>
+      <div><h2>${t("secp.data.title")}</h2><p style="margin-top:24px"><a class="btn btn--secondary" href="/confidentialite">${t("secp.data.link")}</a></p></div>
       <ul class="facts">${[1, 2, 3, 4].map((i) => `<li>${t(`secp.data.${i}`)}</li>`).join("")}</ul>
     </div></section>
     ${secMore("securite")}${secCta()}`, "securite");

@@ -295,7 +295,7 @@ async function mountPubMock(el, id) {
     el.querySelectorAll(".cite.is-focus").forEach((m) => m.classList.remove("is-focus"));
     const a = doc.anchors.get(topic), m = a && el.querySelector(`#${CSS.escape(a)}`);
     if (m) { el.querySelectorAll(`.cite[data-key="${CSS.escape(m.dataset.key)}"]`).forEach((c) => c.classList.add("is-focus")); scrollWithin(docEl, m, 40); }
-    note.innerHTML = `${x.note ? `<p>${esc(x.note)}</p>` : `<p>${L("Le texte ne dit rien sur ce point.", "The text says nothing on this point.")}</p>`}${tipFor(x.topic, x.status) ? `<p class="pub-mock__tip"><strong>${L("Ce que tu peux faire", "What you can do")}</strong> ${esc(tipFor(x.topic, x.status))}</p>` : ""}`;
+    note.innerHTML = `${x.note ? `<p>${esc(x.note)}</p>` : `<p>${L("Le texte ne dit rien sur ce point.", "The text says nothing on this point.")}</p>`}${tipFor(x.topic, x.status) ? `<p class="pub-mock__tip"><strong>${L("Voici ce que tu peux faire", "Here is what you can do")}</strong> ${esc(tipFor(x.topic, x.status))}</p>` : ""}`;
   };
   el.querySelectorAll(".pub-row").forEach((b) => b.addEventListener("click", () => show(b.dataset.topic)));
   requestAnimationFrame(() => show(first.topic));
@@ -323,7 +323,7 @@ export function renderPublic(root) {
       </div>
     </section>
     <section class="sec pub-how" id="comment"><div class="wrap">
-      <h2 class="pub-h2">${L("Trois étapes, moins d'une minute", "Three steps, under a minute")}</h2>
+      <h2 class="pub-h2">${L("Trois étapes suffisent, et elles prennent moins d'une minute", "Three steps are enough, and they take under a minute")}</h2>
       <div class="cols3">
         <div><h3>${L("Tu choisis un outil", "You pick a tool")}</h3><p class="muted">${L("Dans la bibliothèque, ou en collant l'adresse de ses conditions d'utilisation.", "From the library, or by pasting the address of its terms of use.")}</p></div>
         <div><h3>${L("Aucteva lit tout", "Aucteva reads it all")}</h3><p class="muted">${L("Le texte entier, en 45 secondes en moyenne, sur les sujets qui te concernent : entraînement, conservation, partage, responsabilité.", "The whole text, in 45 seconds on average, on what matters to you: training, retention, sharing, liability.")}</p></div>
@@ -331,11 +331,11 @@ export function renderPublic(root) {
       </div>
     </div></section>
     <section class="pub-sec" id="outils"><div class="wrap">
-      <div class="pub-head"><h2>${L("La bibliothèque", "The library")}</h2><p class="muted">${L("Les conditions de ces outils ont déjà été lues. Les chiffres comptent les points à risque et les points flous relevés dans chaque texte.", "The terms of these tools have already been read. The figures count the risky and unclear points found in each text.")}</p></div>
+      <div class="pub-head"><h2>${L("Aucteva a déjà lu les conditions de ces outils", "Aucteva has already read the terms of these tools")}</h2><p class="muted">${L("Les chiffres comptent les points à risque et les points flous relevés dans chaque texte.", "The figures count the risky and unclear points found in each text.")}</p></div>
       ${LIBRARY.map((g, i) => `<h3 class="pub-group" id="g-${i}">${L(...g.group)}</h3><div class="pub-grid">${g.items.map(card).join("")}</div>`).join("")}
     </div></section>
     <section class="sec pub-who" id="pour-qui"><div class="wrap">
-      <h2 class="pub-h2">${L("Pour celles et ceux qui utilisent l'IA sans juriste à côté", "For people who use AI without a lawyer next to them")}</h2>
+      <h2 class="pub-h2">${L("Aucteva s'adresse à celles et ceux qui utilisent l'IA sans juriste à côté", "Aucteva is for people who use AI without a lawyer next to them")}</h2>
       <div class="pub-photos">
         <figure><img src="/img/etudiants.jpg" alt="${L("Des étudiants autour d'un ordinateur portable", "Students around a laptop")}" loading="lazy"><figcaption><strong>${L("Étudiants", "Students")}</strong>${L("Tu utilises l'IA pour tes cours, et tu la retrouves en face de toi en recrutement : HireVue, Workable et Welcome to the Jungle sont dans la bibliothèque.", "You use AI for your studies, and meet it again when you apply for jobs: HireVue, Workable and Welcome to the Jungle are in the library.")}</figcaption></figure>
         <figure><img src="/img/amis-telephone.jpg" alt="${L("Des amis regardent un téléphone", "Friends looking at a phone")}" loading="lazy"><figcaption><strong>${L("Jeunes et familles", "Young people and families")}</strong>${L("Snapchat, Character.AI, ChatGPT : savoir ce que deviennent les conversations et les photos qu'on y envoie.", "Snapchat, Character.AI, ChatGPT: know what happens to the chats and photos you send.")}</figcaption></figure>
@@ -355,7 +355,7 @@ export function renderPublic(root) {
     </div></section>
     <section class="pub-sec pub-sec--alt" id="lire-autre"><div class="wrap pub-new">
       <div>
-        <h2>${L("Un outil qui n'est pas dans la liste ?", "A tool that is not on the list?")}</h2>
+        <h2>${L("Ton outil n'est pas dans la liste ?", "Is your tool not on the list?")}</h2>
         <p class="muted">${L("Colle l'adresse de ses conditions d'utilisation, ou le texte lui-même. La lecture prend en général une à deux minutes.", "Paste the address of its terms of use, or the text itself. Reading usually takes one to two minutes.")}</p>
         <p class="muted small">${L("Le texte déposé est conservé dans le registre de démonstration : n'y mets pas de document confidentiel.", "The text you submit is kept in the demo registry: do not submit a confidential document.")}</p>
       </div>
@@ -401,7 +401,7 @@ export function renderPublicWait(root, id) {
   siteLayout(root, `
     <section class="pub-sec"><div class="wrap pub-wait">
       <a class="pub-back" href="/#outils">${L("Tous les outils", "All tools")}</a>
-      <h1>${L("Lecture du texte en cours", "Reading the text")}</h1>
+      <h1>${L("Aucteva lit le texte", "Aucteva is reading the text")}</h1>
       <p class="muted" id="w-state">${L("Le texte est en file d'attente.", "The text is queued.")}</p>
       <ol class="pub-steps">
         <li>${L("Lecture intégrale du texte", "Full reading of the text")}</li>
@@ -450,7 +450,7 @@ export async function renderPublicTool(root, id) {
           <div class="pub-q__head"><h2>${esc(L(...x.q))}</h2>${tagHtml(x.status)}</div>
           ${x.note ? `<p class="pub-q__note">${esc(x.note)}</p>` : x.status === "absent" ? `<p class="pub-q__note">${L("Le texte ne dit rien sur ce point : impossible de savoir ce qui est fait.", "The text says nothing on this point: there is no way to know what is done.")}</p>` : ""}
           ${x.quote ? `<blockquote class="pub-quote" lang="${lec.langue === "anglais" ? "en" : "fr"}">${esc(x.quote)}</blockquote><button type="button" class="pub-see" data-see="${x.topic}">${L("Voir dans le texte", "See it in the text")}</button>` : ""}
-          ${tipFor(x.topic, x.status) ? `<p class="pub-tip"><strong>${L("Ce que tu peux faire", "What you can do")}</strong> ${esc(tipFor(x.topic, x.status))}</p>` : ""}
+          ${tipFor(x.topic, x.status) ? `<p class="pub-tip"><strong>${L("Voici ce que tu peux faire", "Here is what you can do")}</strong> ${esc(tipFor(x.topic, x.status))}</p>` : ""}
         </li>`).join("")}</ol>
       ${(lec.observations || []).length ? `<div class="pub-more"><h2>${L("À savoir aussi", "Also worth knowing")}</h2><ul>${lec.observations.slice(0, 5).map((o) => `<li>${esc(o)}</li>`).join("")}</ul></div>` : ""}
       <p class="muted small pub-disclaimer">${L("Aucteva aide à comprendre un texte ; ce n'est pas un conseil juridique. Les explications sont rédigées en français à partir du texte d'origine.", "Aucteva helps you understand a text; it is not legal advice. Explanations are written in French from the original text.")}</p>
@@ -503,7 +503,7 @@ export function renderPricing(root) {
     </article>`;
   siteLayout(root, `
     <section class="phero pub-pricing-hero"><div class="wrap">
-      <h1>${L("Gratuit pour chacun, payant pour les organisations", "Free for everyone, paid for by organisations")}</h1>
+      <h1>${L("Aucteva est gratuit pour chacun, et payant pour les organisations", "Aucteva is free for everyone, and paid for by organisations")}</h1>
       <p class="phero__lead">${L("Les conditions d'un outil ne sont lues qu'une fois, puis servent à tout le monde. Ce sont les organisations qui financent la version gratuite.", "A tool's terms are read only once, then serve everyone. Organisations pay for the free version.")}</p>
     </div></section>
     <section class="pub-sec pub-sec--alt pub-pricing"><div class="wrap">

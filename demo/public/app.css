@@ -993,3 +993,23 @@ p { margin: 0 0 12px; }
   .site > :first-child { padding-top: 112px; }
   .site > .hero:first-child { padding-top: 120px; }
 }
+/* Version Pro aux couleurs de la charte : pas de surtitres, titres en pétrole nuit, grilles devenues des cartes arrondies (brume sur fond blanc, blanches sur fond brume). */
+body[data-zone="site"] .kicker { display: none; }
+body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 { color: var(--navy); }
+.sec--tint { background: var(--off); }
+.cols3, .dims8 { gap: 16px; background: none; border: 0; border-radius: 0; overflow: visible; }
+.cols3 > div, .dims8 > div, .steps4 > div, .sec5 > div { background: var(--off); border: 0; border-radius: var(--r-lg); padding: 24px; }
+.sec--tint .cols3 > div, .sec--tint .dims8 > div, .sec--tint .steps4 > div, .sec--tint .sec5 > div { background: var(--white); box-shadow: 0 8px 24px -18px rgba(0,42,58,.3); }
+.steps4 { gap: 16px; }
+.sec5 { gap: 16px; }
+.cols3 h3, .dims8 h3, .steps4 h3, .sec5 h3 { color: var(--navy); }
+.dims8 .n, .steps4 .n { font-family: var(--sans); font-weight: 700; font-size: 13px; color: var(--blue); width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 119, 163, .12); display: inline-grid; place-items: center; }
+.roles3 > div { border-radius: var(--r-lg); }
+.roles3 .who { font-family: var(--sans); font-weight: 700; letter-spacing: .02em; color: var(--accent); }
+.more { gap: 16px; border-top: 0; margin-top: 16px; }
+.more a, .more a + a { padding: 24px 52px 24px 24px; border: 0; border-radius: var(--r-lg); background: var(--off); }
+.more a:hover { background: #DDEEF3; }
+.more strong { color: var(--navy); font-weight: 700; }
+.way { border-radius: var(--r-lg); }
+.scn__card, .regmini, .mock { border-radius: var(--r-lg); }
+.hero--ask .mock { border-radius: var(--r-lg) var(--r-lg) 0 0; }
