@@ -4,7 +4,7 @@ import { renderLanding, renderProduct, renderHow, renderCases, renderSecurity, r
 import { renderOverview, renderTools, renderAssessments, renderQueue, renderRegistry, renderSettings, renderConnector } from "./shell.js";
 import { renderNew, renderProgress, renderConversation, clearTimers } from "./assess.js";
 import { renderDossier } from "./dossier.js";
-import { renderPublic, renderPublicTool, renderPublicWait, renderPricing, clearPublicTimers } from "./public.js";
+import { renderPublic, renderPublicTool, renderPublicWait, renderPricing, renderPublicChat, clearPublicTimers, clearChatTimers } from "./public.js";
 
 const root = document.getElementById("root");
 const SITE = "https://aucteva.pages.dev";
@@ -17,7 +17,7 @@ const ALIAS = [
 const PAGES = { produit: renderProduct, fonctionnement: renderHow, "cas-usage": renderCases, securite: renderSecurity };
 
 function route() {
-  clearTimers(); clearPublicTimers();
+  clearTimers(); clearPublicTimers(); clearChatTimers();
   // Liens d'avant le changement d'adresse : /#/securite devient /securite.
   if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash.slice(1));
   let path = location.pathname.replace(/\/+$/, "") || "/";
@@ -32,6 +32,7 @@ function route() {
   if (!p.length) return renderPublic(root);
   if (p[0] === "pro" && p.length === 1) return renderLanding(root);
   if (p[0] === "tarifs" && p.length === 1) return renderPricing(root);
+  if (p[0] === "chat" && p.length === 2) return renderPublicChat(root, p[1].toUpperCase());
   if (PAGES[p[0]] && p.length === 1) return PAGES[p[0]](root);
   if (p[0] === "demo" && p.length === 1) return renderDemo(root);
   // Aucteva pour tous : /lire, /lire/ID, /lire/attente/ID.

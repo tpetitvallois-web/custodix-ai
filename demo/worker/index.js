@@ -5,7 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { analyse } from "../public/engine.js";
 import { SYSTEM, SCHEMA, userPrompt, verifyReading, MODEL_API, MODEL_PONT } from "./lecture.js";
 import { handleMcp } from "./mcp.js";
-import { MODEL_CHAT, MODEL_CHAT_RAPIDE, CHAT_SYSTEM, CHAT_SCHEMA, chatPrompt, mergeDossier, avisMessage } from "./chat.js";
+import { MODEL_CHAT, MODEL_CHAT_RAPIDE, CHAT_SYSTEM, CHAT_SCHEMA, chatPrompt, mergeDossier, avisMessage, MODEL_PUBLIC, PUBLIC_SYSTEM, PUBLIC_SCHEMA, publicPrompt, verifyQuotes } from "./chat.js";
 
 const MAX_CONTRACT = 600_000; // caractères, environ 150 000 jetons
 const PONT_TIMEOUT = 10 * 60 * 1000; // un dossier pris par le pont et sans réponse est remis en file
@@ -14,7 +14,7 @@ const CHUNK = 40_000; // caractères par tranche de contrat stockée // le pont 
 
 const PUBLIC_HOST = "aucteva.pages.dev"; // projet Pages « aucteva » (demo/pages), relais vers ce Worker
 // Adresses servies par la page de l'application (routage dans le navigateur). Le reste suit les fichiers, ou la page 404.
-const PAGE_ROUTE = /^\/(?:(?:produit|fonctionnement|cas-usage|securite|demo|conditions|confidentialite|analyse|registre|connecteur|pro|tarifs)\/?|(?:rapport|en-cours|conversation)\/[A-Za-z0-9-]+\/?|app(?:\/[A-Za-z0-9-]+)*\/?|lire(?:\/[A-Za-z0-9-]+){0,2}\/?)$/;
+const PAGE_ROUTE = /^\/(?:(?:produit|fonctionnement|cas-usage|securite|demo|conditions|confidentialite|analyse|registre|connecteur|pro|tarifs)\/?|(?:rapport|en-cours|conversation)\/[A-Za-z0-9-]+\/?|app(?:\/[A-Za-z0-9-]+)*\/?|lire(?:\/[A-Za-z0-9-]+){0,2}\/?|chat\/[A-Za-z0-9-]+\/?)$/;
 const OLD_HOSTS = new Set(["custodix-ai.gererseul-avis-worker.workers.dev", "aucteva.gererseul-avis-worker.workers.dev"]);
 const QUOTA_IP = 60; // lectures par adresse et par jour (un jury derrière une même adresse doit pouvoir tester)
 const QUOTA_JOUR = 400; // lectures par jour, toutes adresses confondues
@@ -175,6 +175,7 @@ export class Registre extends DurableObject {
     pick.statut = "en_cours"; pick.maj = now; pick.tentatives = (pick.tentatives || 0) + 1;
     if (pick.id.startsWith("CV-")) {
       await this.ctx.storage.put(`conv:${pick.id}`, pick);
+      if (pick.mode === "public") return { id: pick.id, model: MODEL_PUBLIC, system: PUBLIC_SYSTEM, prompt: publicPrompt(pick, await this._pieces(pick)), schema: PUBLIC_SCHEMA, tentative: pick.tentatives };
       return { id: pick.id, model: aLire(pick) ? MODEL_CHAT : MODEL_CHAT_RAPIDE, system: CHAT_SYSTEM, prompt: chatPrompt(pick, await this._pieces(pick)), schema: CHAT_SCHEMA, tentative: pick.tentatives };
     }
     await this.ctx.storage.put(`dossier:${pick.id}`, pick);
@@ -208,12 +209,12 @@ export class Registre extends DurableObject {
   }
 
   // Conversations : l'utilisateur dialogue, dépose des pièces, l'assistant réclame ce qui manque puis lit.
-  async convCreer() {
+  async convCreer(mode) {
     const n = ((await this.ctx.storage.get("compteur_conv")) || 0) + 1;
     await this.ctx.storage.put("compteur_conv", n);
     const id = `CV-${new Date().getFullYear()}-${String(n).padStart(4, "0")}`;
     const now = Date.now();
-    const c = { id, cree: now, maj: now, statut: "idle", messages: [], pieces: [], dossier: {}, dossierId: null, erreur: null, tentatives: 0 };
+    const c = { id, cree: now, maj: now, statut: "idle", mode: mode === "public" ? "public" : "pro", messages: [], pieces: [], dossier: {}, dossierId: null, erreur: null, tentatives: 0 };
     await this.ctx.storage.put(`conv:${id}`, c);
     return this.convPublic(c);
   }
@@ -259,6 +260,16 @@ export class Registre extends DurableObject {
     const c = await this.ctx.storage.get(`conv:${id}`);
     if (!c) return null;
     const now = Date.now();
+    if (c.mode === "public") {
+      const { kept, total } = verifyQuotes(await this._pieces(c), res && res.citations);
+      const text = String((res && res.message) || "").trim() || "Je n'ai pas pu formuler de réponse. Peux-tu reformuler ta question ?";
+      const conseil = res && typeof res.conseil === "string" && res.conseil.trim() ? res.conseil.trim().slice(0, 400) : null;
+      c.messages.push({ role: "assistant", text, at: now, citations: kept, verif: { verifiees: kept.length, total }, conseil, outil: res && typeof res.outil === "string" ? res.outil.slice(0, 80) : null });
+      if (c.messages.length > 40) c.messages = c.messages.slice(-40);
+      c.statut = "idle"; c.erreur = null; c.maj = Date.now();
+      await this.ctx.storage.put(`conv:${id}`, c);
+      return this.convPublic(c);
+    }
     c.dossier = mergeDossier(c.dossier, res && res.dossier);
     const message = String((res && res.message) || "").trim() || "Je n'ai pas pu formuler de réponse. Pouvez-vous reformuler ?";
     c.messages.push({ role: "assistant", text: message, at: now });
@@ -292,7 +303,7 @@ export class Registre extends DurableObject {
   }
 
   convPublic(c) {
-    return { id: c.id, statut: c.statut, erreur: c.erreur, dossier: c.dossier, dossierId: c.dossierId, pieces: c.pieces.map((p) => ({ nom: p.nom, mots: p.mots })), messages: c.messages, maj: c.maj };
+    return { id: c.id, mode: c.mode || "pro", statut: c.statut, erreur: c.erreur, dossier: c.dossier, dossierId: c.dossierId, pieces: c.pieces.map((p) => ({ nom: p.nom, mots: p.mots })), messages: c.messages, maj: c.maj };
   }
 
   // Lecture par l'API Anthropic, déclenchée par alarme pour ne pas dépendre de la durée de la requête HTTP.
@@ -541,7 +552,7 @@ export default {
       if (path === "/registre" && method === "GET") return ok({ ok: true, dossiers: await registre.liste() });
 
       // Conversations.
-      if (path === "/conversations" && method === "POST") return ok({ ok: true, conversation: await registre.convCreer() });
+      if (path === "/conversations" && method === "POST") { const b = (await json()) || {}; return ok({ ok: true, conversation: await registre.convCreer(b.mode) }); }
       if ((m = path.match(/^\/conversations\/(CV-[0-9-]+)$/)) && method === "GET") {
         const c = await registre.convLire(m[1]);
         return c ? ok({ ok: true, conversation: c }) : err("Conversation inconnue.", 404);

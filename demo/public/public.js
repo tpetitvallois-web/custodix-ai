@@ -2,7 +2,7 @@
 // Chaque réponse s'appuie sur la citation exacte, retrouvée mot pour mot dans le texte, que l'on peut vérifier soi-même.
 // Les statuts viennent de la lecture du contrat (vérifiée par le serveur) ; les conseils sont fixes, écrits à la main, par sujet et par statut.
 import { getLang, t } from "./i18n.js";
-import { api, esc, go, ICON } from "./ui.js";
+import { api, esc, go, ICON, toast } from "./ui.js";
 import { readFile } from "./files.js";
 import { TOPICS } from "./engine.js";
 import { fold, locate, renderDoc, scrollWithin } from "./doc.js";
@@ -214,7 +214,7 @@ function pubAsk(el, onPick) {
       <div class="ask__drop" aria-hidden="true">${L("Dépose les conditions ici", "Drop the terms here")}</div>
     </form>
     <div class="ask__ex"><span class="ask__exlabel">${L("Essayer avec", "Try with")}</span>${ASK_EX.map((x, i) => `<button type="button" data-ex="${i}" class="pub-chip">${logoImg(x.id, "pub-chip__logo")}${esc(CURATED.get(x.id).name)}</button>`).join("")}</div>
-    <p class="ask__hint" id="pa-h">${L("Écris le nom d'un outil ou ta question, colle l'adresse de ses conditions, ou joins le fichier.", "Type a tool name or your question, paste the address of its terms, or attach the file.")}</p>
+    <p class="ask__hint" id="pa-h">${L("Pose ta question sur un outil d'IA. Tu peux aussi coller l'adresse de ses conditions ou joindre le fichier.", "Ask your question about an AI tool. You can also paste the address of its terms or attach the file.")}</p>
     <p class="pub-askmsg" role="status" hidden></p>`;
   const form = el.querySelector("form"), input = el.querySelector("textarea"), send = el.querySelector(".ask__send"), msg = el.querySelector(".pub-askmsg"), piecesEl = el.querySelector(".ask__pieces");
   const say = (html) => { msg.innerHTML = html; msg.hidden = !html; };
@@ -242,22 +242,11 @@ function pubAsk(el, onPick) {
   form.addEventListener("drop", (e) => { e.preventDefault(); form.classList.remove("is-drag"); addFile(e.dataTransfer.files[0]); });
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); say("");
-    const text = input.value.trim(), url = (text.match(/https?:\/\/\S+/) || [])[0];
+    const text = input.value.trim();
     if (!text && !pieces.length) return input.focus();
-    // 1. Un outil déjà lu : on ouvre sa fiche, directement sur la question posée.
-    const id = !pieces.length && !url && text.length < 300 ? findTool(text) : null;
-    if (id) { const topic = findTopic(text); return go(`/lire/${id}${topic ? `?q=${topic}` : ""}`); }
-    // 2. Des conditions à lire : fichier joint, adresse, ou long texte collé.
-    if (pieces.length || url || text.length >= 300) {
-      const rest = text.replace(url || "", "").trim();
-      const tool = (rest && rest.length <= 60 ? rest : "") || (pieces[0] ? pieces[0].nom.replace(/\.[a-z0-9]+$/i, "") : url ? nameFromUrl(url) : L("Outil", "Tool"));
-      send.disabled = true; form.classList.add("is-busy"); say(L("Récupération du texte et envoi à la lecture...", "Fetching the text and sending it to be read..."));
-      try { await newReading({ tool, url, text: pieces[0]?.texte || (url ? "" : text), source: pieces[0]?.nom }); }
-      catch (err) { say(esc(err.message)); send.disabled = false; form.classList.remove("is-busy"); }
-      return;
-    }
-    // 3. Outil inconnu de la bibliothèque.
-    say(L(`Cet outil n'est pas encore dans la bibliothèque. Colle l'adresse de ses conditions d'utilisation, ou joins le fichier, et Aucteva le lira en une à deux minutes.`, `This tool is not in the library yet. Paste the address of its terms of use, or attach the file, and Aucteva will read it in one to two minutes.`));
+    send.disabled = true; form.classList.add("is-busy"); say(L("Aucteva rassemble les conditions de l'outil...", "Aucteva is gathering the tool's terms..."));
+    try { await startPublicChat(text || L("Voici le document.", "Here is the document."), pieces.splice(0)); }
+    catch (err) { say(esc(err.message)); send.disabled = false; form.classList.remove("is-busy"); }
   });
 }
 
@@ -531,4 +520,109 @@ export function renderPricing(root) {
       </div>
       <p class="small muted pub-plans-note">${L("Aucteva aide à comprendre un texte ; ce n'est pas un conseil juridique. Dans l'offre Pro, l'avis est validé par un avocat.", "Aucteva helps you understand a text; it is not legal advice. In the Pro plan, the opinion is validated by a lawyer.")}</p>
     </div></section>`, "tarifs", { zone: "public" });
+}
+
+// ───────── Conversation grand public (/chat/ID)
+// Annuaire des outils hors bibliothèque dont les conditions sont lisibles en ligne : le site les récupère tout seul.
+const DIRECTORY = [
+  { names: ["claude", "anthropic"], name: "Claude", urls: ["https://www.anthropic.com/legal/consumer-terms", "https://www.anthropic.com/legal/privacy"] },
+  { names: ["perplexity"], name: "Perplexity", urls: ["https://www.perplexity.ai/hub/legal/terms-of-service", "https://www.perplexity.ai/hub/legal/privacy-policy"] },
+  { names: ["copilot", "bing chat"], name: "Microsoft Copilot", urls: ["https://www.microsoft.com/en-us/microsoft-copilot/for-individuals/termsofuse"] },
+];
+// Documents complémentaires pour des outils de la bibliothèque (politique de confidentialité).
+const EXTRA = { "CX-2026-0064": ["https://openai.com/policies/eu-privacy-policy/"] };
+const findDir = (text) => { const s = ` ${text.toLowerCase()} `; return DIRECTORY.find((d) => d.names.some((n) => s.includes(n))) || null; };
+
+// Réunit les documents à joindre au message : fichier, adresse collée, outil de la bibliothèque, outil de l'annuaire.
+async function gatherPieces(text, files, already = []) {
+  const have = new Set(already.map((p) => p.nom));
+  const out = [...files];
+  const add = (p) => { if (p.texte && !have.has(p.nom)) { out.push(p); have.add(p.nom); } };
+  const fetchUrl = async (u) => { try { const x = await api("/extraction", { url: u }); add({ nom: x.titre || u, texte: x.texte }); } catch { /* page illisible : on continue sans */ } };
+  const url = (text.match(/https?:\/\/\S+/) || [])[0];
+  if (url) await fetchUrl(url);
+  const id = findTool(text);
+  if (id) {
+    const it = CURATED.get(id);
+    try { const { texte } = await api(`/examens/${id}/contrat`); add({ nom: `${it.name}, ${L(...it.doc)}`, texte }); } catch { /* ignoré */ }
+    for (const u of EXTRA[id] || []) await fetchUrl(u);
+  } else {
+    const dir = findDir(text);
+    if (dir) for (const u of dir.urls) await fetchUrl(u);
+  }
+  return { pieces: out, libId: id };
+}
+
+// Démarre une conversation grand public avec la première question.
+async function startPublicChat(text, files) {
+  const { conversation } = await api("/conversations", { mode: "public" });
+  const { pieces } = await gatherPieces(text, files);
+  await api(`/conversations/${conversation.id}/messages`, { text, pieces });
+  go(`/chat/${conversation.id}`);
+}
+
+let chatTimer = null;
+export const clearChatTimers = () => { clearTimeout(chatTimer); chatTimer = null; };
+const paras = (t) => String(t || "").split(/\n+/).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join("");
+function bubble(m) {
+  if (m.role === "user") return `<div class="cmsg cmsg--user"><div class="cmsg__b">${paras(m.text)}${(m.pieces || []).length ? `<div class="cmsg__docs">${m.pieces.map((p) => `<span>${esc(p.nom)}</span>`).join("")}</div>` : ""}</div></div>`;
+  const lib = m.outil ? findTool(m.outil) : null;
+  return `<div class="cmsg cmsg--bot"><div class="cmsg__av">${MARKI}</div><div class="cmsg__b">
+    ${paras(m.text)}
+    ${(m.citations || []).map((c) => `<blockquote class="cmsg__q">${esc(c.texte)}<span class="cmsg__src">${L("Phrase retrouvée mot pour mot dans", "Sentence found word for word in")} ${esc(c.piece)}</span></blockquote>`).join("")}
+    ${m.conseil ? `<p class="cmsg__tip"><strong>${L("Voici ce que tu peux faire", "Here is what you can do")}</strong>${esc(m.conseil)}</p>` : ""}
+    ${lib ? `<p class="cmsg__more"><a href="/lire/${lib}">${L(`Voir la fiche complète de ${CURATED.get(lib).name}`, `See the full ${CURATED.get(lib).name} page`)}</a></p>` : ""}
+  </div></div>`;
+}
+const MARKI = `<svg viewBox="244 297 356 245" aria-hidden="true"><path fill="#fff" d="M247.2 539 L387 300 L457 300 L529.8 424.5 L459.8 424.5 L422 359.8 L317.2 539 Z M549.1 457.5 L596.8 539 L526.8 539 L500.8 494.6 Z"/><path fill="#FFC629" d="M374 482.5 L391 457 L428 493 L484 444.2 L535 444.2 L428 539 Z"/></svg>`;
+
+export function renderPublicChat(root, id) {
+  document.title = L("Ta question, Aucteva", "Your question, Aucteva");
+  siteLayout(root, `
+    <section class="pub-chat"><div class="wrap pub-chat__in">
+      <a class="pub-back" href="/">${L("Nouvelle question", "New question")}</a>
+      <div class="pub-chat__thread" id="thread" aria-live="polite"><p class="muted">${L("Chargement", "Loading")}</p></div>
+      <form class="ask pub-chat__form" id="chat-form" novalidate>
+        <div class="ask__pieces"></div>
+        <div class="ask__row">
+          <label class="ask__icon" for="cf-f" title="${L("Joindre les conditions (PDF, Word, texte)", "Attach the terms (PDF, Word, text)")}">${ICON.clip}<span class="sr-only">${L("Joindre un fichier", "Attach a file")}</span></label>
+          <input type="file" id="cf-f" accept=".pdf,.docx,.txt,.md,application/pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+          <textarea class="ask__input" id="cf-i" rows="1" placeholder="${L("Pose une autre question, ou colle l'adresse des conditions d'un outil", "Ask another question, or paste the address of a tool's terms")}" aria-label="${L("Ta question", "Your question")}"></textarea>
+          <button type="submit" class="ask__send" aria-label="${L("Envoyer", "Send")}">${ICON.send}</button>
+        </div>
+      </form>
+      <p class="small muted pub-chat__note">${L("Aucteva répond à partir des conditions de l'outil et ne garde que les citations retrouvées mot pour mot. Ce n'est pas un conseil juridique.", "Aucteva answers from the tool's terms and keeps only quotes found word for word. This is not legal advice.")}</p>
+    </div></section>`, "", { zone: "public" });
+  const thread = root.querySelector("#thread"), form = root.querySelector("#chat-form"), input = form.querySelector("textarea"), send = form.querySelector(".ask__send"), piecesEl = form.querySelector(".ask__pieces");
+  const files = [];
+  let conv = null, since = 0;
+  const paintFiles = () => { piecesEl.innerHTML = files.map((p, i) => `<span class="chip">${esc(p.nom)} <button type="button" data-rm="${i}" aria-label="${L("Retirer", "Remove")}">×</button></span>`).join(""); piecesEl.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { files.splice(Number(b.dataset.rm), 1); paintFiles(); })); };
+  const paint = () => {
+    const waiting = conv.statut === "en_attente" || conv.statut === "en_cours";
+    thread.innerHTML = conv.messages.map(bubble).join("") + (waiting ? `<div class="cmsg cmsg--bot"><div class="cmsg__av">${MARKI}</div><div class="cmsg__b cmsg__wait"><span class="dots"><i></i><i></i><i></i></span>${conv.pieces.length ? L("Aucteva lit les conditions de l'outil, en général en moins d'une minute.", "Aucteva is reading the tool's terms, usually in under a minute.") : L("Aucteva prépare sa réponse.", "Aucteva is preparing its answer.")}</div></div>` : "")
+      + (conv.statut === "erreur" ? `<p class="pub-err">${L("La réponse n'a pas pu être préparée. Renvoie ta question pour réessayer.", "The answer could not be prepared. Send your question again to retry.")}</p>` : "");
+    send.disabled = waiting; form.classList.toggle("is-busy", waiting);
+    if (conv.messages.length > since) { since = conv.messages.length; requestAnimationFrame(() => thread.lastElementChild?.scrollIntoView({ block: "end", behavior: "smooth" })); }
+  };
+  const load = async () => {
+    try { conv = (await api(`/conversations/${encodeURIComponent(id)}`)).conversation; paint(); }
+    catch (x) { thread.innerHTML = `<p class="pub-err">${esc(x.message)}</p>`; return; }
+    if (conv.statut === "en_attente" || conv.statut === "en_cours") chatTimer = setTimeout(load, 2500);
+  };
+  load();
+  input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = `${Math.min(160, input.scrollHeight)}px`; });
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+  form.querySelector('input[type="file"]').addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const { texte } = await readFile(f); files.splice(0, files.length, { nom: f.name, texte }); paintFiles(); } catch (x) { toast(x.message, "err"); } });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text && !files.length) return input.focus();
+    send.disabled = true;
+    try {
+      const { pieces } = await gatherPieces(text, files.splice(0), conv ? conv.pieces : []);
+      paintFiles();
+      conv = (await api(`/conversations/${encodeURIComponent(id)}/messages`, { text: text || L("Voici le document.", "Here is the document."), pieces })).conversation;
+      input.value = ""; input.style.height = "auto"; paint(); clearChatTimers(); chatTimer = setTimeout(load, 2500);
+    } catch (x) { toast(x.message, "err"); send.disabled = false; }
+  });
 }

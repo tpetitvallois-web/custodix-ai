@@ -77,3 +77,7 @@ En local, `wrangler dev` crée un registre vide et séparé ; le pont pointe sur
 - `public/app.js`, `app.css`, `index.html` : interface (accueil, formulaire, examen en cours, dossier, registre).
 - `worker/index.js` : Worker, Durable Object `Registre`, appel API ; `worker/lecture.js` : prompt système, guide par sujet, schéma JSON, vérification des citations.
 - `../pont/pont.js` : pont local ; `../pont/lot.js` : lot de contrats réels, résultats dans `../contrats-reels/resultats.md`.
+
+## Conversation grand public (/chat/ID), ajoutée le 27 novembre 2026
+
+La barre de l'accueil ouvre toujours une conversation (mode `public` des conversations `CV-`). Le site joint lui-même les documents : contrat déjà lu pour un outil de la bibliothèque (+ politique de confidentialité pour ChatGPT), annuaire `DIRECTORY` de `public.js` pour Claude, Perplexity et Copilot, adresse collée ou fichier joint. Le Worker envoie au pont `PUBLIC_SYSTEM` / `PUBLIC_SCHEMA` (`worker/chat.js`, modèle sonnet, tutoiement, réponse en français) et ne garde que les citations retrouvées mot pour mot (`verifyQuotes`). Sans document, l'assistant demande le lien. Le pont lance `claude -p` avec `--strict-mcp-config` : sans cette option, chaque appel chargeait ~530 000 tokens de définitions d'outils MCP de l'utilisateur.
