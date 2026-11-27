@@ -321,7 +321,7 @@ export async function renderConversation(root, id) {
   const busy = () => c.statut === "en_attente" || c.statut === "en_cours";
   const entry = (m) => {
     if (m.role === "user") return `<article class="ent ent--user"><header><span class="ent__av">${L("V", "Y")}</span><span class="ent__who">${L("Vous", "You")}</span><time>${hhmm(m.at)}</time></header>
-      <div class="ent__body">${paras(m.text)}</div>${m.pieces?.length ? `<div class="ent__pieces">${m.pieces.map((p) => `<span class="file">${ICON.doc}<span>${esc(p.nom)}</span><em>${fmtInt(p.mots)} ${t("d.words")}</em></span>`).join("")}</div>` : ""}</article>`;
+      <div class="ent__body">${paras(m.text)}</div>${m.pieces?.length ? `<div class="ent__pieces">${m.pieces.map((p) => `<span class="file">${ICON.doc}<span>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.nom)}</a>` : esc(p.nom)}</span><em>${p.trouve ? L("trouvé en ligne", "found online") + ", " : ""}${fmtInt(p.mots)} ${t("d.words")}</em></span>`).join("")}</div>` : ""}</article>`;
     const d = m.dossier;
     return `<article class="ent ent--ai${d ? " ent--result" : ""}"><header><span class="ent__av ent__av--ai">${MARK}</span><span class="ent__who">Aucteva</span><span class="ent__role">${L("assistant juridique", "legal assistant")}</span><time>${hhmm(m.at)}</time></header>
       ${d ? `<div class="rcard">
@@ -347,7 +347,11 @@ export async function renderConversation(root, id) {
     v.querySelector("#ct").textContent = c.dossier?.outil ? `${c.dossier.outil}${c.dossier.fournisseur ? `, ${c.dossier.fournisseur}` : ""}` : L("Examen d'un outil d'IA", "AI tool review");
     list.innerHTML = c.messages.map(entry).join("")
       + (c.statut === "erreur" ? `<article class="ent ent--ai"><div class="ent__body err">${L("La réponse a échoué", "The reply failed")} : ${esc(c.erreur || "")}. ${L("Renvoyez votre message.", "Send your message again.")}</div></article>` : "");
-    if (busy()) {
+    if (busy() && c.phase === "recherche") {
+      if (work) { work.stop(); work = null; }
+      waitEl.innerHTML = `<article class="ent ent--ai"><div class="ent__body"><p>${L("Aucteva cherche en ligne les conditions officielles de l'outil, puis les lira.", "Aucteva is looking up the tool's official terms online, then will read them.")}</p></div></article>`;
+    } else if (busy()) {
+      if (!work) waitEl.innerHTML = "";
       const last = [...c.messages].reverse().find((m) => m.role === "user");
       const reading = !!(last?.pieces?.length) || (c.pieces.length > 0 && !c.dossierId);
       const state = c.statut === "en_cours" ? "running" : "queued";

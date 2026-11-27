@@ -44,7 +44,10 @@ async function api(path, init = {}) {
 function lire(dossier) {
   return new Promise((resolve, reject) => {
     const args = [
-      "-p", "--model", dossier.model || "opus", "--tools", "", "--no-session-persistence",
+      "-p", "--model", dossier.model || "opus",
+      // Aucun outil, sauf pour l'étape de recherche des documents en ligne (recherche web seulement).
+      ...(Array.isArray(dossier.tools) && dossier.tools.length ? ["--tools", dossier.tools.join(","), "--allowedTools", dossier.tools.join(",")] : ["--tools", ""]),
+      "--no-session-persistence",
       // Aucun serveur MCP de l'utilisateur : sans cette option, chaque lecture embarquait ~530 000 tokens de définitions d'outils (mesuré le 2026-11-27).
       "--strict-mcp-config",
       "--output-format", "json", "--json-schema", JSON.stringify(dossier.schema), "--system-prompt", dossier.system,
@@ -123,7 +126,7 @@ async function boucle() {
         const { lecture, modele, duree } = await lire(dossier);
         const n = (lecture.clauses || []).length;
         await api(`/api/pont/resultat/${dossier.id}`, { method: "POST", body: JSON.stringify({ lecture, modele, origine: process.env.GITHUB_ACTIONS ? "GitHub Actions" : "pont local" }) });
-        log(`dossier ${dossier.id} : ${typeof lecture.message === "string" && !lecture.clauses ? "réponse rédigée" : `${n} sujets lus`} en ${Math.round((duree || Date.now() - t0) / 1000)} s`);
+        log(`dossier ${dossier.id} : ${Array.isArray(lecture.urls) ? `${lecture.urls.length} adresse(s) trouvée(s)` : typeof lecture.message === "string" && !lecture.clauses ? "réponse rédigée" : `${n} sujets lus`} en ${Math.round((duree || Date.now() - t0) / 1000)} s`);
       } catch (e) {
         log(`dossier ${dossier.id} : échec, ${e.message}`);
         // Lecteur en panne : le dossier repart en file pour GitHub, et le pont arrête de réclamer jusqu'à ce que le lecteur réponde.

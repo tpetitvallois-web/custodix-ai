@@ -557,7 +557,7 @@ async function gatherPieces(text, files, already = []) {
 async function startPublicChat(text, files) {
   const { conversation } = await api("/conversations", { mode: "public" });
   const { pieces } = await gatherPieces(text, files);
-  await api(`/conversations/${conversation.id}/messages`, { text, pieces });
+  await api(`/conversations/${conversation.id}/messages`, { text, pieces, chercher: !pieces.length });
   go(`/chat/${conversation.id}`);
 }
 
@@ -565,7 +565,7 @@ let chatTimer = null;
 export const clearChatTimers = () => { clearTimeout(chatTimer); chatTimer = null; };
 const paras = (t) => String(t || "").split(/\n+/).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join("");
 function bubble(m) {
-  if (m.role === "user") return `<div class="cmsg cmsg--user"><div class="cmsg__b">${paras(m.text)}${(m.pieces || []).length ? `<div class="cmsg__docs">${m.pieces.map((p) => `<span>${esc(p.nom)}</span>`).join("")}</div>` : ""}</div></div>`;
+  if (m.role === "user") return `<div class="cmsg cmsg--user"><div class="cmsg__b">${paras(m.text)}${(m.pieces || []).length ? `<div class="cmsg__docs">${m.pieces.map((p) => p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(p.url)}">${p.trouve ? `${L("Trouvé en ligne", "Found online")} : ` : ""}${esc(p.nom)}</a>` : `<span>${esc(p.nom)}</span>`).join("")}</div>` : ""}</div></div>`;
   const lib = m.outil ? findTool(m.outil) : null;
   return `<div class="cmsg cmsg--bot"><div class="cmsg__av">${MARKI}</div><div class="cmsg__b">
     ${paras(m.text)}
@@ -599,7 +599,7 @@ export function renderPublicChat(root, id) {
   const paintFiles = () => { piecesEl.innerHTML = files.map((p, i) => `<span class="chip">${esc(p.nom)} <button type="button" data-rm="${i}" aria-label="${L("Retirer", "Remove")}">×</button></span>`).join(""); piecesEl.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { files.splice(Number(b.dataset.rm), 1); paintFiles(); })); };
   const paint = () => {
     const waiting = conv.statut === "en_attente" || conv.statut === "en_cours";
-    thread.innerHTML = conv.messages.map(bubble).join("") + (waiting ? `<div class="cmsg cmsg--bot"><div class="cmsg__av">${MARKI}</div><div class="cmsg__b cmsg__wait"><span class="dots"><i></i><i></i><i></i></span>${conv.pieces.length ? L("Aucteva lit les conditions de l'outil, en général en moins d'une minute.", "Aucteva is reading the tool's terms, usually in under a minute.") : L("Aucteva prépare sa réponse.", "Aucteva is preparing its answer.")}</div></div>` : "")
+    thread.innerHTML = conv.messages.map(bubble).join("") + (waiting ? `<div class="cmsg cmsg--bot"><div class="cmsg__av">${MARKI}</div><div class="cmsg__b cmsg__wait"><span class="dots"><i></i><i></i><i></i></span>${conv.phase === "recherche" ? L("Aucteva cherche en ligne les conditions officielles de l'outil, puis les lira.", "Aucteva is looking up the tool's official terms online, then will read them.") : conv.pieces.length ? L("Aucteva lit les conditions de l'outil, en général en moins d'une minute.", "Aucteva is reading the tool's terms, usually in under a minute.") : L("Aucteva prépare sa réponse.", "Aucteva is preparing its answer.")}</div></div>` : "")
       + (conv.statut === "erreur" ? `<p class="pub-err">${L("La réponse n'a pas pu être préparée. Renvoie ta question pour réessayer.", "The answer could not be prepared. Send your question again to retry.")}</p>` : "");
     send.disabled = waiting; form.classList.toggle("is-busy", waiting);
     if (conv.messages.length > since) { since = conv.messages.length; requestAnimationFrame(() => thread.lastElementChild?.scrollIntoView({ block: "end", behavior: "smooth" })); }
@@ -619,9 +619,11 @@ export function renderPublicChat(root, id) {
     if (!text && !files.length) return input.focus();
     send.disabled = true;
     try {
-      const { pieces } = await gatherPieces(text, files.splice(0), conv ? conv.pieces : []);
+      const { pieces, libId } = await gatherPieces(text, files.splice(0), conv ? conv.pieces : []);
       paintFiles();
-      conv = (await api(`/conversations/${encodeURIComponent(id)}/messages`, { text: text || L("Voici le document.", "Here is the document."), pieces })).conversation;
+      // Aucun document joint par le site : le serveur cherche les conditions en ligne si la question parle d'un nouvel outil.
+      const chercher = !pieces.length && !libId && !findDir(text);
+      conv = (await api(`/conversations/${encodeURIComponent(id)}/messages`, { text: text || L("Voici le document.", "Here is the document."), pieces, chercher })).conversation;
       input.value = ""; input.style.height = "auto"; paint(); clearChatTimers(); chatTimer = setTimeout(load, 2500);
     } catch (x) { toast(x.message, "err"); send.disabled = false; }
   });

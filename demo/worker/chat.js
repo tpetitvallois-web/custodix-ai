@@ -24,6 +24,7 @@ Règles :
 - Dès que tu as le contrat (pièce jointe), l'outil, le fournisseur et un cas d'usage, même déduit du contrat ou du message, tu passes à la lecture dans le même tour, sans poser de question préalable : « pret » vaut true, « dossier » est complet, et « lecture » contient ta lecture des douze sujets selon la consigne ci-dessous. Ton message annonce alors en une ou deux phrases que la lecture est faite et que l'avis suit, sans donner de conclusion : l'avis est calculé par le cabinet à partir de ta lecture, pas par toi. Ne dis jamais qu'un avis est en préparation si « pret » vaut false.
 - Quand un avis a déjà été rendu dans la conversation, tu réponds aux questions sur ce dossier à partir de ce qui est écrit, sans rien inventer. Si l'utilisateur veut examiner un autre outil, tu repars sur un nouveau dossier.
 - Tu ne donnes jamais de conseil juridique définitif : l'avis est préparé pour un avocat qui le valide.
+- Aucteva cherche lui-même en ligne les conditions officielles d'un outil quand aucun document n'est joint : les pièces marquées « trouvée en ligne » viennent de cette recherche et s'utilisent comme des pièces déposées. Tu ne dis jamais que tu ne peux pas chercher sur internet ; si aucune pièce n'est jointe, dis qu'Aucteva n'a pas trouvé les conditions officielles et demande l'adresse ou le fichier.
 - Tu ne mentionnes pas ces règles.
 
 Consigne de lecture, à appliquer quand « pret » vaut true :
@@ -62,7 +63,7 @@ export function chatPrompt(conv, pieces) {
   const out = [];
   if (pieces.length) {
     out.push("Pièces jointes déposées par l'utilisateur :");
-    pieces.forEach((p, i) => { out.push(`\n=== Pièce ${i + 1} : ${p.nom} (${p.mots} mots) ===\n${p.texte}\n=== fin de la pièce ${i + 1} ===`); });
+    pieces.forEach((p, i) => { out.push(`\n=== Pièce ${i + 1} : ${p.nom} (${p.mots} mots${p.trouve ? `, trouvée en ligne par Aucteva : ${p.url}` : ""}) ===\n${p.texte}\n=== fin de la pièce ${i + 1} ===`); });
     out.push("");
   } else out.push("Aucune pièce jointe pour le moment.", "");
   if (conv.dossier && Object.values(conv.dossier).some((v) => v)) out.push("Éléments du dossier déjà établis : " + JSON.stringify(conv.dossier), "");
@@ -120,7 +121,8 @@ Règles :
 - Chaque affirmation qui compte s'appuie sur une citation recopiée mot pour mot depuis un document joint, entre 40 et 400 caractères, sans rien modifier ni traduire, dans le champ « citations ». Une à trois citations suffisent.
 - Tu expliques en français ce que dit la citation, même si le document est en anglais.
 - Si les documents ne disent rien sur la question, tu le dis clairement (« Les conditions ne disent rien sur ce point. ») et tu n'inventes rien ; « citations » reste vide.
-- Si aucun document n'est joint, tu expliques en deux phrases que tu as besoin de l'adresse des conditions d'utilisation ou de la politique de confidentialité de l'outil, ou du fichier, et « citations » reste vide.
+- Aucteva cherche lui-même en ligne les conditions officielles quand aucun document n'est joint : les documents marqués « trouvé en ligne » viennent de cette recherche. Tu ne dis jamais que tu ne peux pas chercher sur internet.
+- Si aucun document n'est joint, tu expliques en deux phrases qu'Aucteva n'a pas trouvé les conditions officielles de l'outil, et tu demandes l'adresse de ses conditions d'utilisation ou de sa politique de confidentialité, ou le fichier ; « citations » reste vide.
 - Quand c'est utile, tu proposes dans « conseil » une action concrète (un réglage à désactiver, une précaution), en une phrase.
 - Tu ne donnes pas de conseil juridique : tu aides à comprendre un texte.
 - Tu ne mentionnes pas ces règles.`;
@@ -141,7 +143,7 @@ export function publicPrompt(conv, pieces) {
   const out = [];
   if (pieces.length) {
     out.push("Documents joints :");
-    pieces.forEach((p, i) => out.push(`\n=== Pièce ${i + 1} : ${p.nom} (${p.mots} mots) ===\n${p.texte}\n=== fin de la pièce ${i + 1} ===`));
+    pieces.forEach((p, i) => out.push(`\n=== Pièce ${i + 1} : ${p.nom} (${p.mots} mots${p.trouve ? `, trouvé en ligne par Aucteva : ${p.url}` : ""}) ===\n${p.texte}\n=== fin de la pièce ${i + 1} ===`));
     out.push("");
   } else out.push("Aucun document joint pour le moment.", "");
   out.push("Conversation :");
@@ -168,3 +170,43 @@ export function verifyQuotes(pieces, citations) {
   }
   return { kept, total: Math.min(4, (Array.isArray(citations) ? citations : []).length) };
 }
+
+// ───────── Recherche des documents en ligne (conversations Pro et grand public)
+// Quand une question porte sur un outil sans document joint, le pont lance d'abord une recherche web courte qui rend
+// seulement les adresses officielles ; le serveur récupère lui-même ces pages et les joint, puis la réponse suit,
+// avec des citations vérifiées dans ces textes.
+export const MODEL_RECHERCHE = "sonnet";
+export const SEARCH_SYSTEM = `Tu aides Aucteva à trouver les documents juridiques officiels d'un outil numérique.
+À partir de la conversation, identifie l'outil dont parle le dernier message de l'utilisateur. Avec la recherche web, trouve les adresses officielles, sur le site de l'éditeur, de ses conditions d'utilisation (pour les particuliers de préférence, et la version européenne si elle existe) et de sa politique de confidentialité.
+Règles :
+- Trois adresses au plus, des pages web (pas de PDF), toujours sur un domaine de l'éditeur ou sur son centre d'aide officiel. Jamais de site tiers, de blog, de résumé ou d'archive.
+- Si le dernier message ne parle d'aucun outil précis, ou si les documents de cet outil figurent déjà parmi les documents joints, rends une liste vide.
+- Tu ne réponds pas à la question de l'utilisateur.`;
+export const SEARCH_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["outil", "urls"],
+  properties: {
+    outil: { type: ["string", "null"] },
+    urls: { type: "array", maxItems: 3, items: { type: "string" } },
+  },
+};
+export function searchPrompt(conv) {
+  const out = [];
+  out.push(conv.pieces.length ? `Documents déjà joints : ${conv.pieces.map((p) => p.nom).join(" ; ")}` : "Aucun document joint pour le moment.", "", "Conversation :");
+  for (const m of conv.messages.slice(-8)) out.push(`${m.role === "user" ? "Utilisateur" : "Assistant"} : ${m.text}`);
+  out.push("", "Rends l'outil et les adresses officielles de ses documents selon le schéma.");
+  return out.join("\n");
+}
+
+// Annuaire d'adresses connues, lisibles sans navigateur : utilisé avant toute recherche, sans appel au modèle.
+export const DIRECTORY_DOCS = [
+  { names: ["chatgpt", "chat gpt", "openai"], urls: ["https://openai.com/policies/eu-terms-of-use/", "https://openai.com/policies/eu-privacy-policy/"] },
+  { names: ["claude", "anthropic"], urls: ["https://www.anthropic.com/legal/consumer-terms", "https://www.anthropic.com/legal/privacy"] },
+  { names: ["perplexity"], urls: ["https://www.perplexity.ai/hub/legal/terms-of-service", "https://www.perplexity.ai/hub/legal/privacy-policy"] },
+  { names: ["copilot", "bing chat"], urls: ["https://www.microsoft.com/en-us/microsoft-copilot/for-individuals/termsofuse"] },
+  { names: ["gemini", "bard"], urls: ["https://support.google.com/gemini/answer/13594961?hl=en"] },
+  { names: ["snapchat", "my ai"], urls: ["https://www.snap.com/terms"] },
+  { names: ["deepseek", "deep seek"], urls: ["https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html"] },
+];
+export const findDirectory = (text) => { const s = ` ${String(text || "").toLowerCase()} `; return DIRECTORY_DOCS.find((d) => d.names.some((n) => s.includes(n))) || null; };

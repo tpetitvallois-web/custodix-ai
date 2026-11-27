@@ -5,7 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { analyse } from "../public/engine.js";
 import { SYSTEM, SCHEMA, userPrompt, verifyReading, MODEL_API, MODEL_PONT } from "./lecture.js";
 import { handleMcp } from "./mcp.js";
-import { MODEL_CHAT, MODEL_CHAT_RAPIDE, CHAT_SYSTEM, CHAT_SCHEMA, chatPrompt, mergeDossier, avisMessage, MODEL_PUBLIC, PUBLIC_SYSTEM, PUBLIC_SCHEMA, publicPrompt, verifyQuotes } from "./chat.js";
+import { MODEL_CHAT, MODEL_CHAT_RAPIDE, CHAT_SYSTEM, CHAT_SCHEMA, chatPrompt, mergeDossier, avisMessage, MODEL_PUBLIC, PUBLIC_SYSTEM, PUBLIC_SCHEMA, publicPrompt, verifyQuotes, MODEL_RECHERCHE, SEARCH_SYSTEM, SEARCH_SCHEMA, searchPrompt, findDirectory } from "./chat.js";
 
 const MAX_CONTRACT = 600_000; // caractères, environ 150 000 jetons
 const PONT_TIMEOUT = 10 * 60 * 1000; // un dossier pris par le pont et sans réponse est remis en file
@@ -175,6 +175,7 @@ export class Registre extends DurableObject {
     pick.statut = "en_cours"; pick.maj = now; pick.tentatives = (pick.tentatives || 0) + 1;
     if (pick.id.startsWith("CV-")) {
       await this.ctx.storage.put(`conv:${pick.id}`, pick);
+      if (pick.phase === "recherche") return { id: pick.id, model: MODEL_RECHERCHE, system: SEARCH_SYSTEM, prompt: searchPrompt(pick), schema: SEARCH_SCHEMA, tools: ["WebSearch"], tentative: pick.tentatives };
       if (pick.mode === "public") return { id: pick.id, model: MODEL_PUBLIC, system: PUBLIC_SYSTEM, prompt: publicPrompt(pick, await this._pieces(pick)), schema: PUBLIC_SCHEMA, tentative: pick.tentatives };
       return { id: pick.id, model: aLire(pick) ? MODEL_CHAT : MODEL_CHAT_RAPIDE, system: CHAT_SYSTEM, prompt: chatPrompt(pick, await this._pieces(pick)), schema: CHAT_SCHEMA, tentative: pick.tentatives };
     }
@@ -221,23 +222,29 @@ export class Registre extends DurableObject {
 
   async convLire(id) { const c = await this.ctx.storage.get(`conv:${id}`); return c ? this.convPublic(c) : null; }
 
-  async convMessage(id, text, pieces) {
-    const c = await this.ctx.storage.get(`conv:${id}`);
-    if (!c) return { error: "Conversation inconnue.", status: 404 };
-    if (c.statut === "en_attente" || c.statut === "en_cours") return { error: "Une réponse est en cours, attendez-la avant d'envoyer un autre message.", status: 409 };
-    const total = c.pieces.reduce((a, p) => a + p.chars, 0);
-    let budget = MAX_CONTRACT - total;
+  // Range des pièces dans la conversation (texte découpé en tranches) ; rend ce qui a été ajouté.
+  async _ajouterPieces(c, pieces, extra = {}) {
+    let budget = MAX_CONTRACT - c.pieces.reduce((a, p) => a + p.chars, 0);
     const added = [];
     for (const p of pieces) {
-      const texte = p.texte.slice(0, Math.max(0, budget)); budget -= texte.length;
+      const texte = String(p.texte || "").slice(0, Math.max(0, budget)); budget -= texte.length;
       if (!texte.trim()) continue;
       const n = c.pieces.length;
       const chunks = []; for (let i = 0; i < texte.length; i += CHUNK) chunks.push(texte.slice(i, i + CHUNK));
-      for (let i = 0; i < chunks.length; i++) await this.ctx.storage.put(`piece:${id}:${n}:${i}`, chunks[i]);
-      const piece = { nom: p.nom, mots: texte.trim().split(/\s+/).filter(Boolean).length, chars: texte.length, tranches: chunks.length };
-      c.pieces.push(piece); added.push({ nom: piece.nom, mots: piece.mots });
+      for (let i = 0; i < chunks.length; i++) await this.ctx.storage.put(`piece:${c.id}:${n}:${i}`, chunks[i]);
+      const piece = { nom: p.nom, mots: texte.trim().split(/\s+/).filter(Boolean).length, chars: texte.length, tranches: chunks.length, ...(p.url ? { url: p.url } : {}), ...extra };
+      c.pieces.push(piece); added.push({ nom: piece.nom, mots: piece.mots, ...(p.url ? { url: p.url } : {}), ...extra });
     }
+    return added;
+  }
+
+  async convMessage(id, text, pieces, opts = {}) {
+    const c = await this.ctx.storage.get(`conv:${id}`);
+    if (!c) return { error: "Conversation inconnue.", status: 404 };
+    if (c.statut === "en_attente" || c.statut === "en_cours") return { error: "Une réponse est en cours, attendez-la avant d'envoyer un autre message.", status: 409 };
+    const added = await this._ajouterPieces(c, pieces);
     if (!text && !added.length) return { error: "Message vide.", status: 400 };
+    c.phase = opts.chercher && !added.length ? "recherche" : "reponse";
     c.messages.push({ role: "user", text: text || (added.length ? "Voici le document." : ""), at: Date.now(), pieces: added });
     if (c.messages.length > 40) c.messages = c.messages.slice(-40);
     c.statut = "en_attente"; c.tentatives = 0; c.erreur = null; c.maj = Date.now(); c.demande = Date.now();
@@ -293,9 +300,26 @@ export class Registre extends DurableObject {
     return this.convPublic(c);
   }
 
+  // Résultat de la recherche : le serveur récupère lui-même les pages trouvées, les joint, puis la réponse est demandée.
+  async convRecherche(id, res) {
+    const c = await this.ctx.storage.get(`conv:${id}`);
+    if (!c) return null;
+    const urls = (Array.isArray(res && res.urls) ? res.urls : []).filter((u) => typeof u === "string" && /^https:\/\//.test(u)).slice(0, 3);
+    const pages = [];
+    for (const u of urls) { const p = await lirePage(u); if (!p.erreur && !c.pieces.some((x) => x.url === p.url)) pages.push({ nom: p.titre || p.url, texte: p.texte, url: p.url }); }
+    const added = await this._ajouterPieces(c, pages, { trouve: true });
+    const last = [...c.messages].reverse().find((m) => m.role === "user");
+    if (last && added.length) last.pieces = [...(last.pieces || []), ...added];
+    c.recherche = { outil: res && typeof res.outil === "string" ? res.outil.slice(0, 80) : null, trouves: added.length, at: Date.now() };
+    c.phase = "reponse"; c.statut = "en_attente"; c.tentatives = 0; c.erreur = null; c.maj = Date.now();
+    await this.ctx.storage.put(`conv:${id}`, c);
+    return this.convPublic(c);
+  }
+
   async convEchouer(id, message) {
     const c = await this.ctx.storage.get(`conv:${id}`);
     if (!c) return null;
+    if (c.phase === "recherche") { c.phase = "reponse"; c.statut = "en_attente"; c.tentatives = 0; c.maj = Date.now(); await this.ctx.storage.put(`conv:${id}`, c); return this.convPublic(c); }
     c.erreur = message; c.maj = Date.now();
     c.statut = (c.tentatives || 0) >= 2 ? "erreur" : "en_attente";
     await this.ctx.storage.put(`conv:${id}`, c);
@@ -303,7 +327,7 @@ export class Registre extends DurableObject {
   }
 
   convPublic(c) {
-    return { id: c.id, mode: c.mode || "pro", statut: c.statut, erreur: c.erreur, dossier: c.dossier, dossierId: c.dossierId, pieces: c.pieces.map((p) => ({ nom: p.nom, mots: p.mots })), messages: c.messages, maj: c.maj };
+    return { id: c.id, mode: c.mode || "pro", phase: c.phase || "reponse", recherche: c.recherche || null, statut: c.statut, erreur: c.erreur, dossier: c.dossier, dossierId: c.dossierId, pieces: c.pieces.map((p) => ({ nom: p.nom, mots: p.mots, url: p.url || null, trouve: !!p.trouve })), messages: c.messages, maj: c.maj };
   }
 
   // Lecture par l'API Anthropic, déclenchée par alarme pour ne pas dépendre de la durée de la requête HTTP.
@@ -431,22 +455,28 @@ function htmlToText(html) {
   return { title: title.replace(/\s+/g, " ").trim(), text };
 }
 
-async function extraction(body) {
+// Récupère une page de conditions et la rend lisible : { titre, texte, mots, url } ou { erreur }.
+async function lirePage(url) {
   let u;
-  try { u = new URL(String(body.url || "").trim()); } catch { return err("Adresse invalide."); }
-  if (u.protocol !== "https:" && u.protocol !== "http:") return err("Seules les adresses http(s) sont acceptées.");
-  if (/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)/.test(u.hostname)) return err("Adresse refusée.");
+  try { u = new URL(String(url || "").trim()); } catch { return { erreur: "Adresse invalide." }; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return { erreur: "Seules les adresses http(s) sont acceptées." };
+  if (/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)/.test(u.hostname)) return { erreur: "Adresse refusée." };
   let r;
   try { r = await fetch(u.toString(), { headers: { "user-agent": "Mozilla/5.0 (compatible; Aucteva/1.0; +https://aucteva.pages.dev)", accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5" }, redirect: "follow", cf: { cacheTtl: 0 } }); }
-  catch (e) { return err("La page n'a pas pu être récupérée : " + (e.message || e)); }
-  if (!r.ok) return err(`La page répond ${r.status}. Si le site bloque les robots, copiez le texte ou déposez le PDF.`);
+  catch (e) { return { erreur: "La page n'a pas pu être récupérée : " + (e.message || e) }; }
+  if (!r.ok) return { erreur: `La page répond ${r.status}. Si le site bloque les robots, copiez le texte ou déposez le PDF.` };
   const type = (r.headers.get("content-type") || "").toLowerCase();
-  if (type.includes("application/pdf")) return err("Cette adresse est un PDF : téléchargez-le puis déposez le fichier dans le formulaire.");
+  if (type.includes("application/pdf")) return { erreur: "Cette adresse est un PDF : téléchargez-le puis déposez le fichier dans le formulaire." };
   const raw = await r.text();
   const { title, text } = type.includes("text/plain") ? { title: "", text: raw } : htmlToText(raw);
   const mots = text.split(/\s+/).filter(Boolean).length;
-  if (mots < 150) return err("La page ne contient pas assez de texte lisible (site dynamique ou protégé). Copiez le texte ou déposez le PDF.");
-  return ok({ ok: true, titre: title, texte: text.slice(0, MAX_CONTRACT), mots, url: u.toString() });
+  if (mots < 150) return { erreur: "La page ne contient pas assez de texte lisible (site dynamique ou protégé). Copiez le texte ou déposez le PDF." };
+  const titre = String(title || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  return { titre, texte: text.slice(0, MAX_CONTRACT), mots, url: u.toString() };
+}
+async function extraction(body) {
+  const p = await lirePage(body.url);
+  return p.erreur ? err(p.erreur) : ok({ ok: true, ...p });
 }
 
 // Sans clé API ni pont permanent, chaque dossier réveille le workflow GitHub Actions du dépôt (secrets GITHUB_TOKEN, GITHUB_REPO),
@@ -571,7 +601,15 @@ export default {
         }
         { const q = await registre.quota(await empreinte(request, env)); if (!q.ok) return err(q.erreur, 429); }
         const pieces = [...colle, ...(Array.isArray(b.pieces) ? b.pieces : [])].slice(0, 6).map((p) => ({ nom: String(p.nom || "document").slice(0, 120), texte: String(p.texte || "").replace(/\u0000/g, "").replace(/\r\n?/g, "\n").trim() })).filter((p) => p.texte);
-        const r = await registre.convMessage(m[1], text, pieces);
+        // Sans document joint : l'annuaire d'adresses connues d'abord, puis, à défaut, une recherche en ligne par le pont.
+        const cur = await registre.convLire(m[1]);
+        if (!cur) return err("Conversation inconnue.", 404);
+        if (!pieces.length) {
+          const dir = findDirectory(text);
+          if (dir) for (const u of dir.urls) { if (cur.pieces.some((x) => x.url === u)) continue; const pg = await lirePage(u); if (!pg.erreur) pieces.push({ nom: pg.titre || pg.url, texte: pg.texte, url: pg.url }); }
+        }
+        const chercher = !pieces.length && (cur.mode === "public" ? (b.chercher === true || !cur.pieces.length) : !cur.pieces.length);
+        const r = await registre.convMessage(m[1], text, pieces, { chercher });
         if (r.error) return err(r.error, r.status);
         if (!env.ANTHROPIC_API_KEY) ctx.waitUntil(declencherGitHub(env, m[1]));
         return ok({ ok: true, conversation: r.conv });
@@ -585,6 +623,13 @@ export default {
         if ((m = path.match(/^\/pont\/resultat\/([A-Z0-9-]+)$/)) && method === "POST") {
           const b = await json(); if (!b) return err("Corps JSON attendu.");
           if (m[1].startsWith("CV-")) {
+            const cur = await registre.convLire(m[1]);
+            if (cur && cur.phase === "recherche" && !b.erreur) {
+              if (!b.lecture || !Array.isArray(b.lecture.urls)) return err("Recherche invalide.");
+              const c = await registre.convRecherche(m[1], b.lecture);
+              ctx.waitUntil(declencherGitHub(env, m[1]));
+              return ok({ ok: true, conversation: c });
+            }
             if (b.erreur) { const c = await registre.convEchouer(m[1], String(b.erreur).slice(0, 500)); return c ? ok({ ok: true, conversation: c }) : err("Conversation inconnue.", 404); }
             if (!b.lecture || typeof b.lecture.message !== "string") return err("Réponse invalide.");
             const c = await registre.convResultat(m[1], b.lecture);

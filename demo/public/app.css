@@ -1038,3 +1038,5 @@ body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 {
 .pub-chat__form { position: sticky; bottom: 16px; }
 .pub-chat__note { margin-top: 12px; }
 @media (max-width: 760px) { .cmsg__av { display: none; } .cmsg__b { max-width: 100%; } }
+.cmsg__docs a, .cmsg__docs span { font-size: 12.5px; background: rgba(255,255,255,.12); color: #fff; border-radius: 999px; padding: 3px 10px; text-decoration: none; }
+.cmsg__docs a:hover { background: rgba(255,255,255,.22); }
