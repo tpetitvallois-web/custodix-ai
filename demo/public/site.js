@@ -15,6 +15,7 @@ export function siteLayout(root, inner, active = "") {
       <div class="wrap sitebar__in">
         <a class="home" href="/" aria-label="Aucteva, accueil">${LOGO}</a>
         <nav class="sitenav" aria-label="${getLang() === "en" ? "Main" : "Principale"}">
+          <a href="/lire"${active === "lire" ? ' aria-current="page"' : ""}>${getLang() === "en" ? "For everyone" : "Pour tous"}</a>
           ${PAGES.map(([k, l]) => `<a href="/${k}"${k === active ? ' aria-current="page"' : ""}>${t(l)}</a>`).join("")}
         </nav>
         <div class="sitebar__actions">

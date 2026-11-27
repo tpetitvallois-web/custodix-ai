@@ -14,7 +14,7 @@ const CHUNK = 40_000; // caractères par tranche de contrat stockée // le pont 
 
 const PUBLIC_HOST = "aucteva.pages.dev"; // projet Pages « aucteva » (demo/pages), relais vers ce Worker
 // Adresses servies par la page de l'application (routage dans le navigateur). Le reste suit les fichiers, ou la page 404.
-const PAGE_ROUTE = /^\/(?:(?:produit|fonctionnement|cas-usage|securite|demo|conditions|confidentialite|analyse|registre|connecteur)\/?|(?:rapport|en-cours|conversation)\/[A-Za-z0-9-]+\/?|app(?:\/[A-Za-z0-9-]+)*\/?)$/;
+const PAGE_ROUTE = /^\/(?:(?:produit|fonctionnement|cas-usage|securite|demo|conditions|confidentialite|analyse|registre|connecteur)\/?|(?:rapport|en-cours|conversation)\/[A-Za-z0-9-]+\/?|app(?:\/[A-Za-z0-9-]+)*\/?|lire(?:\/[A-Za-z0-9-]+){0,2}\/?)$/;
 const OLD_HOSTS = new Set(["custodix-ai.gererseul-avis-worker.workers.dev", "aucteva.gererseul-avis-worker.workers.dev"]);
 const QUOTA_IP = 60; // lectures par adresse et par jour (un jury derrière une même adresse doit pouvoir tester)
 const QUOTA_JOUR = 400; // lectures par jour, toutes adresses confondues

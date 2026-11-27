@@ -12,6 +12,14 @@ En ligne : https://aucteva.pages.dev (compte Cloudflare perso de Tom). C'est un 
 - `engine.js` expose `DIMENSIONS` (les huit domaines) et `constats` dans le résultat (un constat complet par sujet, citation entière). Les dossiers antérieurs sont reconstitués depuis `clauses_critiques`.
 - API ajoutées : `GET /api/examens/ID/contrat` (texte source), `POST /api/examens/ID/decision` (nom, fonction, décision, motif ; exige la validation juridique). Champs de dossier ajoutés : département, usage interne ou externe, responsable, informations complémentaires, documents (nom, format, taille, mots).
 
+## Aucteva pour tous (/lire), ajouté le 27 novembre 2026 pour le Sopra Steria Student Challenge
+
+Version grand public, gratuite, à côté de la version entreprise (`public/public.js`, styles `.pub-*` en fin de `app.css`, lien « Pour tous » dans la barre du site).
+- `/lire` : bibliothèque de contrats déjà lus (`LIBRARY`, identifiants de dossiers du registre, nom connu du public et type de document dit honnêtement), puis « Un autre outil ? » (adresse ou texte collé → `/api/extraction` → `/api/examens` en mode lecture intégrale, cas d'usage « usage personnel »).
+- `/lire/attente/ID` : suivi de la lecture, bascule seule sur la fiche.
+- `/lire/ID` : une question par sujet en langage simple (l'audit est écarté), statut Rassurant / Flou / À risque / Rien d'écrit, note de la lecture, citation, « Voir dans le texte » (tiroir avec le texte source surligné, `doc.js`), conseil fixe écrit à la main par sujet et par statut (`TIPS`), observations. Aucun score : le niveau sur 100 reste propre à la version entreprise.
+- ChatGPT, Gemini et Snapchat lus le 27 novembre 2026 (CX-2026-0064 à 0066).
+
 ## Trois façons d'entrer
 
 - **Conversation (accueil)** : barre de dialogue au centre d'un accueil sombre. L'utilisateur écrit, dépose un contrat (PDF, Word, texte), pose sa question. L'assistant du cabinet (`worker/chat.js`, prompt + schéma JSON, modèle jamais nommé) déduit du contrat le nom de l'outil, le fournisseur, l'usage, ne demande que ce qui manque, et quand le contrat est là rend sa lecture des douze sujets dans le même tour : le Worker vérifie les citations, calcule l'avis et l'ajoute à la conversation avec un lien vers le dossier. Conversations `CV-AAAA-NNNN` dans le Durable Object (messages, pièces en tranches, dossier déduit), file commune avec les dossiers (`suivant()` sert les deux), routes `/api/conversations`.

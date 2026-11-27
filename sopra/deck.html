@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aucteva, Sopra Steria International Student Challenge 2026-2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #1B1D21; --grey: #5F6166; --light: #A9ABB0; --line: #DCDDE0; --navy: #10233F; --soft: #F4F5F7; }
+  body { font-family: "Barlow", sans-serif; color: var(--ink); background: #fff; }
+  .slide { width: 1920px; height: 1080px; position: relative; padding: 92px 120px 0; page-break-after: always; overflow: hidden; }
+  h1 { font-family: Charter, Georgia, serif; font-weight: 400; font-size: 52px; line-height: 1.16; letter-spacing: -0.3px; max-width: 1560px; }
+  h2 { font-family: "Barlow Semi Condensed", sans-serif; font-weight: 600; font-size: 25px; color: var(--navy); padding-bottom: 12px; border-bottom: 1.5px solid var(--navy); margin-bottom: 18px; }
+  p, li, td, th { font-size: 23px; line-height: 1.42; }
+  p + p { margin-top: 14px; }
+  .lead { font-size: 29px; line-height: 1.38; color: var(--ink); max-width: 1500px; margin-top: 26px; }
+  .muted { color: var(--grey); }
+  strong { font-weight: 600; }
+  a { color: var(--navy); text-decoration: none; border-bottom: 1.5px solid var(--navy); }
+  .cols { display: grid; gap: 64px; margin-top: 56px; }
+  .c2 { grid-template-columns: 1fr 1fr; }
+  .c3 { grid-template-columns: 1fr 1fr 1fr; }
+  .c32 { grid-template-columns: 1.15fr 1fr; }
+  ul { list-style: none; }
+  li { padding-left: 26px; position: relative; }
+  li + li { margin-top: 10px; }
+  li::before { content: "-"; position: absolute; left: 0; color: var(--grey); }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-family: "Barlow Semi Condensed", sans-serif; font-weight: 600; font-size: 21px; color: var(--navy); padding: 0 18px 12px 0; border-bottom: 1.5px solid var(--navy); vertical-align: bottom; }
+  td { padding: 14px 18px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--grey); font-size: 21px; }
+  td:first-child { color: var(--ink); font-weight: 600; }
+  tr.us td { color: var(--ink); }
+  .big { font-family: Charter, Georgia, serif; font-size: 62px; line-height: 1; color: var(--navy); }
+  .figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 8px; }
+  .figs p { font-size: 21px; color: var(--grey); margin-top: 10px; }
+  .proof { margin-top: 30px; border: 1px solid var(--line); }
+  .proof img { display: block; width: 100%; }
+  .cap { font-size: 18px; color: var(--grey); margin-top: 12px; line-height: 1.4; }
+  .foot { position: absolute; left: 120px; right: 120px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 16px; font-size: 17px; color: var(--light); }
+  .foot .n { color: var(--ink); font-size: 19px; }
+  .logo { height: 34px; display: block; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 38px; }
+  .team { font-size: 19px; color: var(--grey); text-align: right; line-height: 1.45; }
+  /* Frise à cercles creux */
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 30px; margin-top: 50px; position: relative; }
+  .flow::before { content: ""; position: absolute; top: 13px; left: 14px; right: 14px; height: 1.5px; background: var(--line); }
+  .step { position: relative; }
+  .step .o { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--grey); background: #fff; position: relative; z-index: 1; }
+  .step.key .o { border-color: var(--navy); background: var(--navy); }
+  .step h3 { font-family: "Barlow Semi Condensed", sans-serif; font-weight: 600; font-size: 25px; margin: 20px 0 8px; }
+  .step p { font-size: 20px; color: var(--grey); line-height: 1.4; }
+  .note { margin-top: 40px; font-size: 23px; line-height: 1.42; max-width: 1560px; }
+  .rule { border-top: 1px solid var(--line); margin-top: 40px; padding-top: 30px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Idea / concept -->
+<section class="slide">
+  <div class="top">
+    <img class="logo" src="aucteva-logo.svg" alt="Aucteva">
+    <div class="team">Subtheme 1: Understanding and detecting digital risks<br>Céline Lin, Tom Petit Vallois, [3rd member], Université Paris 1 Panthéon-Sorbonne</div>
+  </div>
+  <h1>Aucteva shows you what you really accept when you use an AI tool, and proves every answer with the exact clause</h1>
+  <div class="cols c3" style="margin-top:36px">
+    <div>
+      <h2>You pick a tool</h2>
+      <p class="muted">ChatGPT, DeepSeek, Character.AI, Grammarly... or you paste the link to any terms of use.</p>
+    </div>
+    <div>
+      <h2>Aucteva reads all of it</h2>
+      <p class="muted">The full terms, in about 45 seconds, then plain answers: is my data used for training, kept, shared, deletable? Who pays if the AI is wrong?</p>
+    </div>
+    <div>
+      <h2>You check the proof</h2>
+      <p class="muted">Each answer points to the clause, highlighted in the original text, with what to do next, such as the setting to switch off.</p>
+    </div>
+  </div>
+  <div class="proof"><img src="shots/proof-deepseek.png" alt="DeepSeek terms, clause 4.2 highlighted in the Aucteva prototype"></div>
+  <p class="cap">Working prototype, real reading of the DeepSeek Terms of Use: inputs and outputs may be used to improve the service unless the user turns off "Improve the model for everyone".</p>
+  <div class="foot"><span>Aucteva, Sopra Steria International Student Challenge 2026-2027. Try it: <a href="https://aucteva.pages.dev/lire">aucteva.pages.dev/lire</a></span><span class="n">1</span></div>
+</section>
+
+<!-- 2. Link to theme -->
+<section class="slide">
+  <h1>We hand our questions, CVs and worries to AI tools, without ever reading the deal we sign</h1>
+  <div class="cols c32">
+    <div>
+      <h2>The risk nobody sees</h2>
+      <p>Every AI tool asks for one click on "I agree". Behind it, terms of up to 15,000 words decide whether our conversations train the model, how long they are kept, who can read them and which court settles a dispute.</p>
+      <p>In the contracts we read, Character.AI takes a <strong>perpetual, irrevocable licence</strong> on what users write, which survives the closing of the account. For free users, DeepSeek and Character.AI cap their liability at <strong>100 dollars</strong>.</p>
+      <p class="muted">Students meet the same terms when an AI tool screens their job application: HireVue, Workable and Welcome to the Jungle are part of our test set.</p>
+      <blockquote style="margin-top:34px;border-left:3px solid var(--navy);padding:4px 0 4px 26px;font-family:Charter,Georgia,serif;font-size:27px;line-height:1.4">"Termination of your account or access to any component of the Services will not terminate Character.AI's rights to your Content."<span style="display:block;font-family:Barlow,sans-serif;font-size:19px;color:var(--grey);margin-top:10px">Character.AI Terms of Service, quote verified by Aucteva</span></blockquote>
+    </div>
+    <div>
+      <table>
+        <tr><th style="width:42%">Subtheme 1 topic</th><th>What Aucteva does</th></tr>
+        <tr><td>Trust in AI systems</td><td>Never asks to be believed: every answer comes with a quote the user can check in the source.</td></tr>
+        <tr><td>Over-reliance on digital tools</td><td>Points to the passage and lets the person judge, instead of handing out a verdict to accept blindly.</td></tr>
+        <tr><td>Critical evaluation of content</td><td>Teaches a reflex: before trusting a tool with your data, read what it says it will do with it.</td></tr>
+        <tr><td>Detecting digital risks</td><td>Turns hidden clauses into concrete risks and concrete actions, such as an opt-out setting.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>Examples from our reading of 34 public AI-tool contracts (Character.AI Terms of Service, DeepSeek Terms of Use), November 2026</span><span class="n">2</span></div>
+</section>
+
+<!-- 3. Why innovative -->
+<section class="slide">
+  <h1>Other ways to understand terms either take too long or ask you to trust an answer you cannot verify</h1>
+  <table style="margin-top:56px">
+    <tr><th style="width:21%"></th><th style="width:19%">Time</th><th style="width:22%">Proof</th><th style="width:19%">Up to date</th><th>AI-specific clauses</th></tr>
+    <tr><td>Reading the terms yourself</td><td>15 to 60 minutes per tool</td><td>Yes, but legal English</td><td>Only if you reread</td><td>Hard to spot without training</td></tr>
+    <tr><td>Asking a general chatbot</td><td>A few seconds</td><td>None: it can misquote or invent a clause</td><td>Depends on what you paste</td><td>Not structured</td></tr>
+    <tr><td>Community summaries (ToS;DR)</td><td>Instant when they exist</td><td>Reviewed by volunteers</td><td>Depends on volunteers</td><td>General criteria, not built for AI</td></tr>
+    <tr class="us"><td>Aucteva</td><td>About 45 seconds</td><td>Every quote checked word for word against the source</td><td>Library re-read at each new version</td><td>12 review areas built for AI: training, retention, transfers, automated decisions...</td></tr>
+  </table>
+  <p class="note"><strong>The core idea:</strong> the model reads, the code verifies and decides. A quote that cannot be found word for word in the document is rejected before it reaches the user, and the risk level comes from fixed rules, not from the model's opinion. Aucteva is an AI that teaches people not to take an AI at its word, including itself.</p>
+  <div class="foot"><span>Reading time per tool: our estimate for terms of 4,000 to 15,000 words. ToS;DR: tosdr.org, volunteer-rated summaries of terms of service</span><span class="n">3</span></div>
+</section>
+
+<!-- 4. Underlying technologies -->
+<section class="slide">
+  <h1>A large language model reads the whole contract, and deterministic code checks every word it quotes</h1>
+  <div class="flow">
+    <div class="step"><div class="o"></div><h3>Collect</h3><p>Link, PDF, Word or text. The library re-checks each tool's terms for changes.</p></div>
+    <div class="step"><div class="o"></div><h3>Read</h3><p>The model reads the full text and returns structured JSON: clauses, quotes and positions for 12 review areas.</p></div>
+    <div class="step key"><div class="o"></div><h3>Verify</h3><p>The server searches each quote in the source. No exact match, no answer.</p></div>
+    <div class="step"><div class="o"></div><h3>Decide</h3><p>Fixed rules turn the clauses found into a risk level. The model never sets the score itself.</p></div>
+    <div class="step"><div class="o"></div><h3>Explain</h3><p>Plain-language answers in French or English, the clause highlighted in context, practical tips.</p></div>
+  </div>
+  <div class="cols c2" style="margin-top:70px">
+    <div>
+      <h2>Already built and online</h2>
+      <ul>
+        <li>Serverless back end on Cloudflare Workers, with a durable registry of every reading</li>
+        <li>Constrained JSON output and server-side quote verification</li>
+        <li>Document ingestion from links, PDF and Word files</li>
+        <li>An MCP server, so other AI assistants can query Aucteva and show its quotes</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Tested on 34 real AI-tool contracts</h2>
+      <div class="figs">
+        <div><div class="big">290/290</div><p>quotes found word for word in the source</p></div>
+        <div><div class="big">45 s</div><p>average reading time per contract</p></div>
+        <div><div class="big">34</div><p>contracts: OpenAI, Mistral, DeepSeek, Zoom, HireVue...</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Test run of November 2026 on public terms, data processing agreements and policies of 34 AI tools</span><span class="n">4</span></div>
+</section>
+
+<!-- 5. Business plan -->
+<section class="slide">
+  <h1>Free for people, paid for by organisations, with costs that grow with the number of tools, not of users</h1>
+  <div class="cols c3" style="margin-top:52px">
+    <div>
+      <h2>Free for everyone</h2>
+      <p>Students, families and associations read any AI tool's terms for free, forever. A public library covers the most used tools.</p>
+      <p class="muted">This is the social mission and the main growth channel.</p>
+    </div>
+    <div>
+      <h2>Paid by organisations</h2>
+      <p><strong>Aucteva Pro</strong> lets a company or an administration decide which AI tools its staff may use, with a documented opinion and a registry. This version is already prototyped.</p>
+      <p class="muted">Universities buy a campus licence and a workshop kit.</p>
+    </div>
+    <div>
+      <h2>Supported by grants</h2>
+      <p>Digital literacy is a public priority: foundations and public programmes fund workshops and the free library.</p>
+      <p class="muted">The partner association runs workshops with its public.</p>
+    </div>
+  </div>
+  <div class="rule">
+    <table>
+      <tr><th style="width:20%">Period</th><th style="width:44%">Milestones</th><th>Targets</th></tr>
+      <tr><td>Jan to Mar 2027</td><td>Public version, library of the 50 most used AI tools, pilot with the partner association</td><td>2 workshops at Paris 1, 500 readings</td></tr>
+      <tr><td>Apr to Dec 2027</td><td>Alerts when terms change, 200 tools, workshop kit for schools and associations</td><td>10,000 readings, 2 Pro pilots</td></tr>
+      <tr><td>2028</td><td>Aucteva Pro subscriptions finance the free public service</td><td>Break-even on running costs</td></tr>
+    </table>
+  </div>
+  <p class="cap" style="margin-top:22px">Cost logic: each version of a tool's terms is read once, then served to every user. Hosting is serverless, so fixed costs stay close to zero.</p>
+  <div class="foot"><span>Targets are team hypotheses, to be refined with the Sopra Steria mentors</span><span class="n">5</span></div>
+</section>
+
+<!-- 6. Societal impact -->
+<section class="slide">
+  <h1>People stop clicking "I agree" blindly, and learn to check what an AI tool will do with their data</h1>
+  <div class="cols c3" style="margin-top:52px">
+    <div>
+      <h2>Who benefits</h2>
+      <ul>
+        <li>Students who use AI tools for their studies and meet them in recruitment</li>
+        <li>Young people on companion chatbots</li>
+        <li>Associations and small structures without a lawyer</li>
+        <li>People less at ease with digital tools, through the partner association</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What changes</h2>
+      <ul>
+        <li>Informed consent: users know what they accept</li>
+        <li>Concrete protection: switching off training, choosing a safer tool, keeping sensitive data out</li>
+        <li>A lasting reflex of checking the source, useful well beyond terms of use</li>
+      </ul>
+    </div>
+    <div>
+      <h2>How we measure it</h2>
+      <ul>
+        <li>Number of readings and of tools covered</li>
+        <li>Share of users who change a setting or a habit, asked in one question after each reading</li>
+        <li>Workshop participants and associations equipped</li>
+      </ul>
+    </div>
+  </div>
+  <div class="rule">
+    <h2 style="border:0;padding:0;margin-bottom:10px">Partner association and CSR award</h2>
+    <p>We will work with a French digital-inclusion association that brings Aucteva to the people who need it most. If our project wins the CSR award, the 5,000 euros donated to the association will fund free "Read before you accept" workshops with its public, and the team's 5,000 euros will keep the public library free.</p>
+  </div>
+  <div class="foot"><span>Aucteva, Sopra Steria International Student Challenge 2026-2027</span><span class="n">6</span></div>
+</section>
+
+</body>
+</html>
