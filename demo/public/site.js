@@ -45,7 +45,7 @@ export function siteLayout(root, inner, active = "", { zone = "pro" } = {}) {
     <main id="contenu" class="site">${inner}</main>
     <footer class="sitefoot">
       <div class="wrap sitefoot__in">
-        <div>${LOGO}<p style="max-width:520px;margin:0">${pub ? (EN ? "Aucteva for everyone: understand what you accept when you use an AI tool. Aucteva helps you understand a text; it is not legal advice." : "Aucteva pour tous : comprendre ce que l'on accepte en utilisant un outil d'IA. Aucteva aide à comprendre un texte ; ce n'est pas un conseil juridique.") : t("footer.line")}</p></div>
+        <div>${LOGO}<p style="max-width:520px;margin:0">${pub ? (EN ? "Aucteva for everyone helps you understand what you accept when you use an AI tool. It explains a text and is not legal advice." : "Aucteva pour tous t'aide à comprendre ce que tu acceptes en utilisant un outil d'IA. Il explique un texte et ne constitue pas un conseil juridique.") : t("footer.line")}</p></div>
         <nav aria-label="Footer">${pub ? `<a href="/pro">Aucteva Pro</a><a href="/tarifs">${EN ? "Pricing" : "Tarifs"}</a>` : `<a href="/">${EN ? "Aucteva for everyone" : "Aucteva pour tous"}</a><a href="/app">${t("nav.app")}</a><a href="/app/connecteur">${t("footer.connector")}</a>`}<a href="/conditions">${t("footer.terms")}</a><a href="/confidentialite">${t("footer.privacy")}</a></nav>
       </div>
     </footer>`;

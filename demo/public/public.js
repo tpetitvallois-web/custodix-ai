@@ -294,7 +294,7 @@ async function mountPubMock(el, id) {
 
 // Accueil : la barre, l'aperçu en direct, puis comment ça marche, la bibliothèque, pour qui, la preuve, un autre outil, l'offre Pro.
 export function renderPublic(root) {
-  document.title = L("Aucteva : ce que tu acceptes vraiment en utilisant une IA", "Aucteva: what you really accept when you use an AI");
+  document.title = L("Ce que disent vraiment les conditions d'utilisation des outils d'IA | Aucteva", "What AI tools' terms of use really say | Aucteva");
   const card = (x) => `
     <a class="pub-tool" href="/lire/${x.id}" data-id="${x.id}">
       ${logoImg(x.id)}
@@ -305,8 +305,8 @@ export function renderPublic(root) {
       <div class="wrap">
         <div class="hero__copy">
           <div class="hero__line" aria-hidden="true"></div>
-          <h1>${L(`Ce que tu acceptes <span class="hl">vraiment</span> en utilisant une IA`, `What you <span class="hl">really</span> accept when you use an AI`)}</h1>
-          <p class="hero__sub">${L("Aucteva lit en entier les conditions d'utilisation des outils d'IA et te répond en langage simple, avec la phrase exacte du contrat pour vérifier. C'est gratuit.", "Aucteva reads the full terms of use of AI tools and answers in plain language, with the exact sentence of the contract so you can check. It's free.")}</p>
+          <h1>${L(`Ce que tu acceptes <span class="hl">vraiment</span> quand tu utilises une IA`, `What you <span class="hl">really</span> accept when you use an AI`)}</h1>
+          <p class="hero__sub">${L("Aucteva lit en entier les conditions d'utilisation des outils d'IA et te répond en langage simple. Chaque réponse cite la phrase exacte du contrat, pour que tu puisses vérifier. Le service est gratuit.", "Aucteva reads the full terms of use of AI tools and answers in plain language. Every answer quotes the exact sentence of the contract, so you can check it. The service is free.")}</p>
         </div>
         <div class="hero__ask" id="pub-ask"></div>
         <div class="hero__shot" id="pub-mock"></div>
@@ -316,20 +316,20 @@ export function renderPublic(root) {
     <section class="sec pub-how" id="comment"><div class="wrap pub-how__in">
       <div class="pub-mascot">${mascotSVG({ size: 280, label: L("Fine Print, la mascotte d'Aucteva, lit des conditions d'utilisation à la loupe", "Fine Print, Aucteva's mascot, reads terms of use with a magnifying glass") })}</div>
       <div>
-      <h2 class="pub-h2">${L("Trois étapes suffisent, et elles prennent moins d'une minute", "Three steps are enough, and they take under a minute")}</h2>
+      <h2 class="pub-h2">${L("Il faut moins d'une minute pour savoir ce que dit un contrat", "It takes less than a minute to know what a contract says")}</h2>
       <div class="cols3">
         <div><h3>${L("Tu choisis un outil", "You pick a tool")}</h3><p class="muted">${L("Dans la bibliothèque, ou en collant l'adresse de ses conditions d'utilisation.", "From the library, or by pasting the address of its terms of use.")}</p></div>
-        <div><h3>${L("Aucteva lit tout", "Aucteva reads it all")}</h3><p class="muted">${L("Le texte entier, en 45 secondes en moyenne, sur les sujets qui te concernent : entraînement, conservation, partage, responsabilité.", "The whole text, in 45 seconds on average, on what matters to you: training, retention, sharing, liability.")}</p></div>
+        <div><h3>${L("Aucteva lit le texte en entier", "Aucteva reads the whole text")}</h3><p class="muted">${L("Le texte entier, en 45 secondes en moyenne, sur les sujets qui te concernent : entraînement, conservation, partage, responsabilité.", "The whole text, in 45 seconds on average, on what matters to you: training, retention, sharing, liability.")}</p></div>
         <div><h3>${L("Tu vérifies", "You check")}</h3><p class="muted">${L("Chaque réponse renvoie à la phrase exacte du contrat, surlignée dans le texte d'origine.", "Every answer points to the exact sentence of the contract, highlighted in the original text.")}</p></div>
       </div>
       </div>
     </div></section>
     <section class="pub-sec" id="outils"><div class="wrap">
-      <div class="pub-head"><h2>${L("Aucteva a déjà lu les conditions de ces outils", "Aucteva has already read the terms of these tools")}</h2><p class="muted">${L("Les chiffres comptent les points à risque et les points flous relevés dans chaque texte.", "The figures count the risky and unclear points found in each text.")}</p></div>
+      <div class="pub-head"><h2>${L("Aucteva a déjà passé au crible les conditions de 15 outils d'IA", "Aucteva has already scrutinised the terms of 15 AI tools")}</h2><p class="muted">${L("Pour chaque outil, le compteur indique le nombre de points à risque et de points flous relevés dans le texte.", "For each tool, the counter shows how many risky and unclear points were found in the text.")}</p></div>
       ${LIBRARY.map((g, i) => `<h3 class="pub-group" id="g-${i}">${L(...g.group)}</h3><div class="pub-grid">${g.items.map(card).join("")}</div>`).join("")}
     </div></section>
     <section class="sec pub-who" id="pour-qui"><div class="wrap">
-      <h2 class="pub-h2">${L("Aucteva s'adresse à celles et ceux qui utilisent l'IA sans juriste à côté", "Aucteva is for people who use AI without a lawyer next to them")}</h2>
+      <h2 class="pub-h2">${L("Aucteva s'adresse à celles et ceux qui utilisent l'IA sans juriste sous la main", "Aucteva is for people who use AI without a lawyer at hand")}</h2>
       <div class="pub-photos">
         <figure><img src="/img/etudiants.jpg" alt="${L("Des étudiants autour d'un ordinateur portable", "Students around a laptop")}" loading="lazy"><figcaption><strong>${L("Étudiants", "Students")}</strong>${L("Tu utilises l'IA pour tes cours, et tu la retrouves en face de toi en recrutement : HireVue, Workable et Welcome to the Jungle sont dans la bibliothèque.", "You use AI for your studies, and meet it again when you apply for jobs: HireVue, Workable and Welcome to the Jungle are in the library.")}</figcaption></figure>
         <figure><img src="/img/amis-telephone.jpg" alt="${L("Des amis regardent un téléphone", "Friends looking at a phone")}" loading="lazy"><figcaption><strong>${L("Jeunes et familles", "Young people and families")}</strong>${L("Snapchat, Character.AI, ChatGPT : savoir ce que deviennent les conversations et les photos qu'on y envoie.", "Snapchat, Character.AI, ChatGPT: know what happens to the chats and photos you send.")}</figcaption></figure>
@@ -391,12 +391,12 @@ export function renderPublic(root) {
 let timer = null;
 export const clearPublicTimers = () => { clearTimeout(timer); timer = null; };
 export function renderPublicWait(root, id) {
-  document.title = L("Lecture en cours, Aucteva", "Reading, Aucteva");
+  document.title = L("Lecture en cours | Aucteva", "Reading in progress | Aucteva");
   siteLayout(root, `
     <section class="pub-sec"><div class="wrap pub-wait">
       <a class="pub-back" href="/#outils">${L("Tous les outils", "All tools")}</a>
       <div class="pub-wait__mascot">${mascotSVG({ size: 200 })}</div>
-      <h1>${L("Aucteva lit le texte", "Aucteva is reading the text")}</h1>
+      <h1>${L("Aucteva lit les conditions en entier", "Aucteva is reading the terms in full")}</h1>
       <p class="muted" id="w-state">${L("Le texte est en file d'attente.", "The text is queued.")}</p>
       <ol class="pub-steps">
         <li>${L("Lecture intégrale du texte", "Full reading of the text")}</li>
@@ -426,7 +426,7 @@ export async function renderPublicTool(root, id) {
   if (d.statut !== "termine" || !d.resultat) return go(`/lire/attente/${id}`, { replace: true });
   const r = d.resultat, f = findingsOf(r), c = countOf(f), name = nameOf(id, d), lec = r.lecture || {};
   const cit = lec.citations || {};
-  document.title = L(`${name} : ce que tu acceptes, Aucteva`, `${name}: what you accept, Aucteva`);
+  document.title = L(`Que disent les conditions d'utilisation de ${name} ? | Aucteva`, `What do ${name}'s terms of use say? | Aucteva`);
   const src = d.input?.source && /^https?:\/\//.test(d.input.source) ? d.input.source : null;
   const words = d.input?.contrat_mots;
   const sorted = [...f].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || QUESTIONS.findIndex((q) => q.topic === a.topic) - QUESTIONS.findIndex((q) => q.topic === b.topic));
@@ -485,7 +485,7 @@ export async function renderPublicTool(root, id) {
 // /tarifs : trois cartes de prix. Aucun montant inventé pour les offres payantes : elles sont sur devis.
 const CHECK = `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 export function renderPricing(root) {
-  document.title = L("Tarifs, Aucteva", "Pricing, Aucteva");
+  document.title = L("Combien coûte Aucteva ? Les tarifs | Aucteva", "How much does Aucteva cost? Pricing | Aucteva");
   const plan = ({ name, who, price, unit, cta, items, featured, badge }) => `
     <article class="plan${featured ? " plan--featured" : ""}">
       ${badge ? `<span class="plan__badge">${badge}</span>` : ""}
@@ -498,8 +498,8 @@ export function renderPricing(root) {
     </article>`;
   siteLayout(root, `
     <section class="phero pub-pricing-hero"><div class="wrap">
-      <h1>${L("Aucteva est gratuit pour chacun, et payant pour les organisations", "Aucteva is free for everyone, and paid for by organisations")}</h1>
-      <p class="phero__lead">${L("Les conditions d'un outil ne sont lues qu'une fois, puis servent à tout le monde. Ce sont les organisations qui financent la version gratuite.", "A tool's terms are read only once, then serve everyone. Organisations pay for the free version.")}</p>
+      <h1>${L("Aucteva reste gratuit pour les particuliers grâce aux organisations qui le financent", "Aucteva stays free for individuals, funded by the organisations that use it")}</h1>
+      <p class="phero__lead">${L("Les conditions d'un outil ne sont lues qu'une fois, puis la lecture sert à tout le monde. Une lecture ne coûte donc presque rien dès que des milliers de personnes la consultent.", "A tool's terms are read only once, and the reading then serves everyone. Each reading therefore costs almost nothing once thousands of people consult it.")}</p>
     </div></section>
     <section class="pub-sec pub-sec--alt pub-pricing"><div class="wrap">
       <div class="plans">
@@ -583,7 +583,7 @@ function bubble(m) {
 const MARKI = `<svg viewBox="244 297 356 245" aria-hidden="true"><path fill="#fff" d="M247.2 539 L387 300 L457 300 L529.8 424.5 L459.8 424.5 L422 359.8 L317.2 539 Z M549.1 457.5 L596.8 539 L526.8 539 L500.8 494.6 Z"/><path fill="#FFC629" d="M374 482.5 L391 457 L428 493 L484 444.2 L535 444.2 L428 539 Z"/></svg>`;
 
 export function renderPublicChat(root, id) {
-  document.title = L("Ta question, Aucteva", "Your question, Aucteva");
+  document.title = L("Ta question | Aucteva", "Your question | Aucteva");
   siteLayout(root, `
     <section class="pub-chat"><div class="wrap pub-chat__in">
       <a class="pub-back" href="/">${L("Nouvelle question", "New question")}</a>
