@@ -3,6 +3,7 @@
 // « réponse », lecture, vérification et rédaction se font en un seul appel : leur enchaînement suit une estimation, dite comme telle.
 import { getLang } from "./i18n.js";
 import { esc } from "./ui.js";
+import { mascotSVG } from "./mascot.js";
 
 const L = (fr, en) => (getLang() === "en" ? en : fr);
 const STEPS = {
@@ -11,7 +12,8 @@ const STEPS = {
 };
 const DUR = { search: [12, 5], read: [9, 4, 6] }; // secondes estimées par étape
 
-// opts : { phase: "recherche" | "reponse", reading: bool (documents joints), searched: bool (recherche déjà faite), started: ms }
+// opts : { phase: "recherche" | "reponse", reading: bool (documents joints), searched: bool (recherche déjà faite), started: ms,
+//         mascot: bool (affiche la mascotte qui lit, côté grand public) }
 export function waitHTML(opts) {
   const steps = [], durs = [];
   if (opts.phase === "recherche" || opts.searched) { steps.push(...STEPS.search()); durs.push(...DUR.search); }
@@ -19,11 +21,12 @@ export function waitHTML(opts) {
   if (!steps.length) { steps.push(L("Préparation de la réponse", "Preparing the answer")); durs.push(8); }
   const done = opts.phase === "reponse" && opts.searched ? 2 : 0; // la recherche est terminée quand la réponse est demandée
   const cap = opts.phase === "recherche" ? 1 : steps.length - 1; // pendant la recherche, on ne dépasse pas la récupération
-  return `<div class="wp" data-started="${Number(opts.started) || Date.now()}" data-durs="${durs.join(",")}" data-done="${done}" data-cap="${cap}">
+  const track = `<div class="wp" data-started="${Number(opts.started) || Date.now()}" data-durs="${durs.join(",")}" data-done="${done}" data-cap="${cap}">
     <div class="wp__bar"><i></i></div>
     <ol class="wp__steps">${steps.map((s, i) => `<li data-i="${i}"><span class="wp__dot" aria-hidden="true"></span><span>${esc(s)}</span></li>`).join("")}</ol>
     <p class="wp__time"><span data-elapsed>0 s</span>${opts.phase === "reponse" ? ` <span class="wp__est">${L("Étapes indicatives", "Indicative steps")}</span>` : ""}</p>
   </div>`;
+  return opts.mascot ? `<div class="wp-m"><div class="wp-m__mascot">${mascotSVG({ size: 96 })}</div>${track}</div>` : track;
 }
 
 // Met à jour tous les suivis présents dans la page : étape active, étapes faites, chronomètre, barre.

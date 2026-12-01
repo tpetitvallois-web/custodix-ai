@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fine Print, aperçu</title>
+  <link rel="icon" href="mascot-favicon.svg" type="image/svg+xml">
+  <style>
+    :root { --bg: #F5F1E8; --card: #FBF8F1; --ink: #2B2B2B; --muted: #6B6B6B; --line: #E6DECD; --navy: #00425C; --accent: #FFC629; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 1240px; margin: 0 auto; padding: 32px 16px 56px; }
+    h1 { font-size: 22px; margin: 0 0 4px; color: var(--navy); }
+    p.lead { margin: 0 0 24px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .stage { aspect-ratio: 1; display: grid; place-items: center; background: var(--bg); }
+    .stage img, .stage svg { width: 100%; height: 100%; display: block; }
+    .stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+    figcaption { padding: 12px 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    figcaption b { color: var(--navy); }
+    figcaption small { color: var(--muted); }
+    label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+    .row { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
+    .chip { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+    .chip .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; place-items: center; }
+    .links { margin-top: 28px; color: var(--muted); font-size: 13px; }
+    .links a { color: var(--navy); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Fine Print, la mascotte qui lit les petites lignes</h1>
+  <p class="lead">Les 3 versions côte à côte : le SVG statique, le composant React animé et la scène 3D (glisser pour tourner autour).</p>
+
+  <div class="grid">
+    <figure>
+      <div class="stage"><img src="mascot.svg" alt="Mascotte Fine Print, version SVG"></div>
+      <figcaption><b>mascot.svg</b><small>vectoriel, groupes nommés</small></figcaption>
+    </figure>
+    <figure>
+      <div class="stage" id="react-root"></div>
+      <figcaption><b>Mascot.tsx</b><label><input type="checkbox" id="anim" checked> animated</label></figcaption>
+    </figure>
+    <figure>
+      <div class="stage"><iframe src="mascot-3d/index.html" title="Mascotte en 3D"></iframe></div>
+      <figcaption><b>mascot-3d/</b><small>Three.js, feutrine</small></figcaption>
+    </figure>
+  </div>
+
+  <div class="row">
+    <div class="chip"><div class="box"><img src="mascot-favicon.svg" width="16" height="16" alt=""></div>favicon 16</div>
+    <div class="chip"><div class="box"><img src="mascot-favicon.svg" width="32" height="32" alt=""></div>favicon 32</div>
+    <div class="chip"><div class="box"><img src="mascot-favicon.svg" width="64" height="64" alt=""></div>icône 64</div>
+    <div class="chip"><div class="box"><img src="mascot.svg" width="32" height="32" alt=""></div>version complète à 32 (à éviter)</div>
+    <div class="chip"><div class="box" id="react-small"></div>Mascot size=96</div>
+  </div>
+
+  <p class="links">Exports PNG :
+    <a href="png/mascot-512-transparent.png">512</a>, <a href="png/mascot-1024-transparent.png">1024</a>, <a href="png/mascot-2048-transparent.png">2048</a> (fond transparent) ;
+    <a href="png/mascot-512-offwhite.png">512</a>, <a href="png/mascot-1024-offwhite.png">1024</a>, <a href="png/mascot-2048-offwhite.png">2048</a> (fond off-white).
+  </p>
+</main>
+
+<!-- Aperçu seulement : React et Babel transpilent Mascot.tsx dans le navigateur. Dans l'app, le composant s'importe normalement. -->
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+<script>
+(async () => {
+  const src = await (await fetch("Mascot.tsx")).text();
+  const { code } = Babel.transform(src, {
+    filename: "Mascot.tsx",
+    presets: [["typescript", { isTSX: true, allExtensions: true }], "react"],
+    plugins: ["transform-modules-commonjs"],
+  });
+  const module = { exports: {} };
+  new Function("require", "module", "exports", code)((name) => (name === "react" ? React : null), module, module.exports);
+  const Mascot = module.exports.default;
+
+  const big = ReactDOM.createRoot(document.getElementById("react-root"));
+  const small = ReactDOM.createRoot(document.getElementById("react-small"));
+  const render = () => {
+    const animated = document.getElementById("anim").checked;
+    big.render(React.createElement(Mascot, { size: 1000, animated }));
+    small.render(React.createElement(Mascot, { size: 96, animated }));
+  };
+  document.getElementById("anim").addEventListener("change", render);
+  render();
+})().catch((e) => { document.getElementById("react-root").textContent = "Erreur : " + e.message; console.error(e); });
+</script>
+</body>
+</html>

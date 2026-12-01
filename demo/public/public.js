@@ -8,6 +8,7 @@ import { TOPICS } from "./engine.js";
 import { fold, locate, renderDoc, scrollWithin } from "./doc.js";
 import { siteLayout } from "./site.js";
 import { waitHTML, startWaitTicker, stopWaitTicker } from "./wait.js";
+import { mascotSVG } from "./mascot.js";
 
 const en = () => getLang() === "en";
 const L = (fr, eng) => (en() ? eng : fr);
@@ -312,12 +313,15 @@ export function renderPublic(root) {
         <p class="hero__caption">${L("La vraie interface, sur les conditions lues par Aucteva. Choisis un outil au-dessus pour changer d'exemple.", "The real interface, on terms read by Aucteva. Pick a tool above to switch example.")}</p>
       </div>
     </section>
-    <section class="sec pub-how" id="comment"><div class="wrap">
+    <section class="sec pub-how" id="comment"><div class="wrap pub-how__in">
+      <div class="pub-mascot">${mascotSVG({ size: 280, label: L("Fine Print, la mascotte d'Aucteva, lit des conditions d'utilisation à la loupe", "Fine Print, Aucteva's mascot, reads terms of use with a magnifying glass") })}</div>
+      <div>
       <h2 class="pub-h2">${L("Trois étapes suffisent, et elles prennent moins d'une minute", "Three steps are enough, and they take under a minute")}</h2>
       <div class="cols3">
         <div><h3>${L("Tu choisis un outil", "You pick a tool")}</h3><p class="muted">${L("Dans la bibliothèque, ou en collant l'adresse de ses conditions d'utilisation.", "From the library, or by pasting the address of its terms of use.")}</p></div>
         <div><h3>${L("Aucteva lit tout", "Aucteva reads it all")}</h3><p class="muted">${L("Le texte entier, en 45 secondes en moyenne, sur les sujets qui te concernent : entraînement, conservation, partage, responsabilité.", "The whole text, in 45 seconds on average, on what matters to you: training, retention, sharing, liability.")}</p></div>
         <div><h3>${L("Tu vérifies", "You check")}</h3><p class="muted">${L("Chaque réponse renvoie à la phrase exacte du contrat, surlignée dans le texte d'origine.", "Every answer points to the exact sentence of the contract, highlighted in the original text.")}</p></div>
+      </div>
       </div>
     </div></section>
     <section class="pub-sec" id="outils"><div class="wrap">
@@ -391,6 +395,7 @@ export function renderPublicWait(root, id) {
   siteLayout(root, `
     <section class="pub-sec"><div class="wrap pub-wait">
       <a class="pub-back" href="/#outils">${L("Tous les outils", "All tools")}</a>
+      <div class="pub-wait__mascot">${mascotSVG({ size: 200 })}</div>
       <h1>${L("Aucteva lit le texte", "Aucteva is reading the text")}</h1>
       <p class="muted" id="w-state">${L("Le texte est en file d'attente.", "The text is queued.")}</p>
       <ol class="pub-steps">
@@ -602,7 +607,7 @@ export function renderPublicChat(root, id) {
     const waiting = conv.statut === "en_attente" || conv.statut === "en_cours";
     const lastUser = [...conv.messages].reverse().find((m) => m.role === "user");
     const searched = !!(conv.recherche && lastUser && conv.recherche.at >= lastUser.at);
-    const wait = waiting ? waitHTML({ phase: conv.phase, reading: conv.pieces.length > 0, searched, started: searched && conv.phase === "reponse" ? conv.recherche.at : lastUser?.at }) : "";
+    const wait = waiting ? waitHTML({ mascot: true, phase: conv.phase, reading: conv.pieces.length > 0, searched, started: searched && conv.phase === "reponse" ? conv.recherche.at : lastUser?.at }) : "";
     thread.innerHTML = conv.messages.map(bubble).join("") + (waiting ? `<div class="cmsg cmsg--bot"><div class="cmsg__av">${MARKI}</div><div class="cmsg__b">${wait}</div></div>` : "")
       + (conv.statut === "erreur" ? `<p class="pub-err">${L("La réponse n'a pas pu être préparée. Renvoie ta question pour réessayer.", "The answer could not be prepared. Send your question again to retry.")}</p>` : "");
     send.disabled = waiting; form.classList.toggle("is-busy", waiting);

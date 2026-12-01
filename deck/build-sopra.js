@@ -195,6 +195,8 @@ const s1 = ({ add, T, rule, shot, button, foot }) => {
   T(s, "Prepared by Céline Lin, Tom Petit Vallois and [3rd member], Université Paris 1 Panthéon-Sorbonne", { x: M, y: 6.15, w: 5.9, h: 0.5, fontSize: 11.5, color: INK, lineSpacingMultiple: 1.2 });
   const h = shot(s, "shots/pub-fiche.png", 7.1, 1.75, 5.23, CAP.fiche);
   button(s, 7.1 + 5.23 - 2.2, 1.75 + h + 0.62, 2.2, { key: "sopra1" });
+  // Mascotte « Fine Print » (mascotte/build.mjs), sous la légende de la capture, à gauche du bouton
+  s.addImage({ path: "shots/mascotte.png", x: 7.15, y: 1.75 + h + 0.6, w: 1.42 * 1241 / 1400, h: 1.42, altText: "Fine Print, the Aucteva mascot, reading terms of use with a magnifying glass" });
   foot(s, "", 0);
   s.addNotes("Idea: Aucteva shows what you really accept when you use an AI tool, every answer backed by the exact clause.");
 };

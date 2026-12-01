@@ -1062,3 +1062,16 @@ body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 {
 .topic--go { cursor: pointer; border-radius: 12px; transition: background .15s; }
 .topic--go:hover { background: var(--off); }
 .topic--go.is-cur { background: var(--review-bg); box-shadow: inset 3px 0 0 var(--blue); }
+
+/* Mascotte « Fine Print » (générée par mascotte/build.mjs) */
+.fp-mascot { display: block; max-width: 100%; height: auto; }
+.pub-how__in { display: grid; grid-template-columns: 260px 1fr; gap: 48px; align-items: center; }
+.pub-mascot { justify-self: center; width: 100%; max-width: 280px; }
+.pub-wait__mascot { width: 180px; margin: 8px 0 4px -14px; }
+.wp-m { display: flex; align-items: center; gap: 14px; }
+.wp-m__mascot { flex: none; width: 88px; }
+@media (max-width: 860px) {
+  .pub-how__in { grid-template-columns: 1fr; gap: 8px; }
+  .pub-mascot { max-width: 200px; }
+}
+@media (max-width: 520px) { .wp-m__mascot { width: 64px; } }

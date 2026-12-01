@@ -1,0 +1,6 @@
+{
+  "name": "aucteva-mascotte",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "png": "node build.mjs --png" }
+}
