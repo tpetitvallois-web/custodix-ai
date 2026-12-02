@@ -1,7 +1,7 @@
 // Aucteva pour tous (/lire) : ce que l'on accepte vraiment en utilisant un outil d'IA, en langage simple.
 // Chaque réponse s'appuie sur la citation exacte, retrouvée mot pour mot dans le texte, que l'on peut vérifier soi-même.
 // Les statuts viennent de la lecture du contrat (vérifiée par le serveur) ; les conseils sont fixes, écrits à la main, par sujet et par statut.
-import { getLang, t } from "./i18n.js";
+import { getLang, t, nbsp } from "./i18n.js";
 import { api, esc, go, ICON, toast } from "./ui.js";
 import { readFile } from "./files.js";
 import { TOPICS } from "./engine.js";
@@ -11,7 +11,7 @@ import { waitHTML, startWaitTicker, stopWaitTicker } from "./wait.js";
 import { mascotSVG } from "./mascot.js";
 
 const en = () => getLang() === "en";
-const L = (fr, eng) => (en() ? eng : fr);
+const L = (fr, eng) => (en() ? eng : nbsp(fr));
 
 // Bibliothèque : contrats déjà lus. Le nom affiché est celui que les gens connaissent, le type de document est dit honnêtement.
 export const LIBRARY = [
@@ -293,6 +293,22 @@ async function mountPubMock(el, id) {
 }
 
 // Accueil : la barre, l'aperçu en direct, puis comment ça marche, la bibliothèque, pour qui, la preuve, un autre outil, l'offre Pro.
+// Vidéo de démonstration : rien n'est téléchargé avant qu'elle soit visible ; elle se lance alors sans son et se met
+// en pause hors de l'écran. Pas de lecture automatique si le visiteur a demandé moins d'animations, ni s'il l'a mise en pause.
+function autoplayWhenVisible(v) {
+  if (!v || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let visible = false, userPaused = false;
+  v.addEventListener("pause", () => { if (visible && !document.hidden) userPaused = true; });
+  v.addEventListener("play", () => { userPaused = false; });
+  const io = new IntersectionObserver(([e]) => {
+    if (!document.body.contains(v)) return io.disconnect();
+    visible = e.isIntersecting;
+    if (visible && !userPaused) { v.preload = "auto"; v.play().catch(() => {}); }
+    else if (!visible && !v.paused) v.pause();
+  }, { threshold: 0.5 });
+  io.observe(v);
+}
+
 export function renderPublic(root) {
   document.title = L("Ce que disent vraiment les conditions d'utilisation des outils d'IA | Aucteva", "What AI tools' terms of use really say | Aucteva");
   const card = (x) => `
@@ -305,12 +321,12 @@ export function renderPublic(root) {
       <div class="wrap">
         <div class="hero__copy">
           <div class="hero__line" aria-hidden="true"></div>
-          <h1>${L(`Ce que tu acceptes <span class="hl">vraiment</span> quand tu utilises une IA`, `What you <span class="hl">really</span> accept when you use an AI`)}</h1>
+          <h1>${L("Ce que tu acceptes vraiment quand tu utilises une IA", "What you really accept when you use an AI")}</h1>
           <p class="hero__sub">${L("Aucteva lit en entier les conditions d'utilisation des outils d'IA et te répond en langage simple. Chaque réponse cite la phrase exacte du contrat, pour que tu puisses vérifier. Le service est gratuit.", "Aucteva reads the full terms of use of AI tools and answers in plain language. Every answer quotes the exact sentence of the contract, so you can check it. The service is free.")}</p>
         </div>
         <div class="hero__ask" id="pub-ask"></div>
         <div class="hero__shot" id="pub-mock"></div>
-        <p class="hero__caption">${L("La vraie interface, sur les conditions lues par Aucteva. Choisis un outil au-dessus pour changer d'exemple.", "The real interface, on terms read by Aucteva. Pick a tool above to switch example.")}</p>
+        <p class="hero__caption">${L("Voici l'interface d'Aucteva, sur des conditions déjà lues. Choisis un outil au-dessus pour changer d'exemple.", "This is Aucteva's interface, on terms already read. Pick a tool above to switch example.")}</p>
       </div>
     </section>
     <section class="sec pub-how" id="comment"><div class="wrap pub-how__in">
@@ -323,6 +339,16 @@ export function renderPublic(root) {
         <div><h3>${L("Tu vérifies", "You check")}</h3><p class="muted">${L("Chaque réponse renvoie à la phrase exacte du contrat, surlignée dans le texte d'origine.", "Every answer points to the exact sentence of the contract, highlighted in the original text.")}</p></div>
       </div>
       </div>
+    </div></section>
+    <section class="sec pub-video" id="video"><div class="wrap pub-video__in">
+      <h2 class="pub-h2">${L("Regarde Aucteva répondre à une vraie question en moins d'une minute", "Watch Aucteva answer a real question in under a minute")}</h2>
+      <p class="muted">${L("La vidéo a été filmée sur le site en ligne. On y pose une question sur Character.AI, on ouvre la fiche de ChatGPT, puis Aucteva va chercher sur Internet les conditions de Granola.", "The video was filmed on the live site, in French. It asks a question about Character.AI, opens the ChatGPT page, then Aucteva searches the web for the terms of Granola.")}</p>
+      <figure class="pub-video__frame">
+        <video muted loop playsinline controls preload="none" poster="/video/aucteva-demo.jpg" width="1920" height="1080" aria-label="${L("Démonstration d'Aucteva, sous-titrée, avec une musique de fond", "Aucteva demo, subtitled in French, with background music")}">
+          <source src="/video/aucteva-demo.webm" type="video/webm">
+          <source src="/video/aucteva-demo.mp4" type="video/mp4">
+        </video>
+      </figure>
     </div></section>
     <section class="pub-sec" id="outils"><div class="wrap">
       <div class="pub-head"><h2>${L("Aucteva a déjà passé au crible les conditions de 15 outils d'IA", "Aucteva has already scrutinised the terms of 15 AI tools")}</h2><p class="muted">${L("Pour chaque outil, le compteur indique le nombre de points à risque et de points flous relevés dans le texte.", "For each tool, the counter shows how many risky and unclear points were found in the text.")}</p></div>
@@ -368,6 +394,7 @@ export function renderPublic(root) {
       </div>
       <div class="pub-pro__cta"><a class="btn btn--light btn--lg" href="/pro">${L("Découvrir Aucteva Pro", "Discover Aucteva Pro")}</a><a class="btn btn--outline-light btn--lg" href="/tarifs">${L("Voir les tarifs", "See pricing")}</a></div>
     </div></section>`, "", { zone: "public" });
+  autoplayWhenVisible(root.querySelector(".pub-video video"));
   const mock = root.querySelector("#pub-mock");
   pubAsk(root.querySelector("#pub-ask"), (id) => mountPubMock(mock, id));
   mountPubMock(mock, "CX-2026-0064");
@@ -438,7 +465,7 @@ export async function renderPublicTool(root, id) {
       <div class="pub-summary">
         <p class="pub-counts">${countsLine(c)}</p>
         ${cit.total ? `<p class="muted">${L(`${cit.verifiees} citations sur ${cit.total} retrouvées mot pour mot dans le texte. Une citation introuvable est écartée avant d'arriver jusqu'à toi.`, `${cit.verifiees} of ${cit.total} quotes found word for word in the text. A quote that cannot be found is discarded before it reaches you.`)}</p>` : ""}
-        <p class="pub-principle">${L("Ne nous crois pas sur parole : sous chaque réponse, « Voir dans le texte » t'amène à la phrase exacte du contrat.", "Don't take our word for it: under each answer, \"See it in the text\" takes you to the exact sentence of the contract.")}</p>
+        <p class="pub-principle">${L("Sous chaque réponse, « Voir dans le texte » t'amène à la phrase exacte du contrat.", "Under each answer, \"See it in the text\" takes you to the exact sentence of the contract.")}</p>
       </div>
       <ol class="pub-qs">${sorted.map((x) => `
         <li class="pub-q pub-q--${(STATUS[x.status] || STATUS.absent).cls}" id="q-${x.topic}">
@@ -510,7 +537,7 @@ export function renderPricing(root) {
           L("Le texte d'origine surligné, pour vérifier soi-même", "The original text highlighted, to check for yourself"),
           L("Des conseils concrets pour se protéger", "Practical tips to protect yourself"),
         ] })}
-        ${plan({ name: "Aucteva Pro", who: L("Entreprises, cabinets, administrations", "Companies, law firms, public bodies"), price: L("Sur devis", "On quote"), unit: L("selon le nombre d'outils examinés", "depending on the number of tools reviewed"), featured: true, badge: L("Pour les entreprises", "For companies"), cta: `<a class="btn btn--light plan__cta" href="/pro">${L("Découvrir Aucteva Pro", "Discover Aucteva Pro")}</a>`, items: [
+        ${plan({ name: "Aucteva Pro", who: L("Entreprises, cabinets, administrations", "Companies, law firms, public bodies"), price: L("Sur devis", "On quote"), unit: L("selon le nombre d'outils examinés", "depending on the number of tools reviewed"), featured: true, cta: `<a class="btn btn--light plan__cta" href="/pro">${L("Découvrir Aucteva Pro", "Discover Aucteva Pro")}</a>`, items: [
           L("Tout ce que comprend l'offre gratuite", "Everything in the free plan"),
           L("Une analyse du contrat au regard de l'usage prévu et des données concernées", "Contract analysis against the intended use and the data involved"),
           L("Un avis d'autorisation, un niveau de vigilance et l'avenant type", "An authorisation opinion, a vigilance level and a model amendment"),

@@ -8,6 +8,7 @@ export const BRAND = "Aucteva";
 export function go(path, { replace = false } = {}) {
   if (replace) history.replaceState(null, "", path); else history.pushState(null, "", path);
   window.dispatchEvent(new Event("route"));
+  window.scrollTo(0, 0); // la nouvelle page s'ouvre en haut (rerender, lui, garde la position)
 }
 export const rerender = () => window.dispatchEvent(new Event("route"));
 

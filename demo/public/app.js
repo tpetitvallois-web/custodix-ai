@@ -70,7 +70,8 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   if (url.pathname + url.search !== location.pathname + location.search) history.pushState(null, "", url.pathname + url.search + url.hash);
   route();
-  scrollToHash();
+  // Une nouvelle page s'ouvre en haut ; seule une ancre (/#outils) fait descendre à sa section.
+  if (url.hash && !url.hash.startsWith("#/")) scrollToHash(); else window.scrollTo(0, 0);
 });
 // Ancre d'une autre page (/#outils depuis /tarifs) : on rend la page, puis on descend à la section.
 function scrollToHash() { const h = location.hash.slice(1); if (!h || h.startsWith("/")) return; const go = () => document.getElementById(h)?.scrollIntoView({ block: "start" }); requestAnimationFrame(go); setTimeout(go, 600); }

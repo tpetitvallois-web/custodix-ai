@@ -817,7 +817,7 @@ p { margin: 0 0 12px; }
 .pub-meta { color: var(--muted); margin: 10px 0 0; }
 .pub-summary { margin: 28px 0 8px; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .pub-counts { font-size: 19px; margin-bottom: 10px; }
-.pub-principle { margin: 12px 0 0; padding-left: 14px; border-left: 3px solid var(--navy); color: var(--ink); }
+.pub-principle { margin: 12px 0 0; color: var(--ink); }
 .pub-qs { list-style: none; margin: 0; padding: 0; }
 .pub-q { padding: 26px 0; border-bottom: 1px solid var(--line); }
 .pub-q__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
@@ -925,7 +925,7 @@ p { margin: 0 0 12px; }
 .hl::before { content: ""; position: absolute; z-index: -1; inset: .1em -.04em .02em; background: var(--accent); border-radius: 6px; transform: rotate(-1.2deg); }
 .pub-how { background: var(--white); border-top: 0; }
 .pub-how .cols3 { gap: 18px; background: none; border: 0; border-radius: 0; overflow: visible; }
-.pub-how .cols3 > div { background: var(--off); border-radius: var(--r-lg); padding: 28px; }
+
 .pub-how .cols3 h3 { color: var(--navy); }
 #outils.pub-sec { background: var(--off); }
 .pub-grid { gap: 16px; border-top: 0; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); }
@@ -1075,3 +1075,18 @@ body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 {
   .pub-mascot { max-width: 200px; }
 }
 @media (max-width: 520px) { .wp-m__mascot { width: 64px; } }
+/* Vidéo de démonstration de l'accueil (sources dans ~/aucteva-video) */
+.pub-video { background: var(--white); border-top: 0; padding-top: 24px; }
+.pub-video__in { max-width: 1100px; text-align: center; }
+.pub-video .pub-h2 { margin: 0 auto; }
+.pub-video .muted { max-width: 720px; margin: 14px auto 0; font-size: 16px; line-height: 1.6; }
+.pub-video__frame { margin: 32px 0 0; border-radius: var(--r-lg); overflow: hidden; background: var(--off); aspect-ratio: 16 / 9; box-shadow: 0 2px 4px rgba(14,42,54,.06), 0 24px 48px -28px rgba(14,42,54,.45); }
+.pub-video__frame video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--off); }
+@media (max-width: 640px) { .pub-video { padding: 8px 0 56px; } .pub-video__frame { margin-top: 22px; border-radius: var(--r); } }
+/* Les 3 étapes de l'accueil : de simples colonnes avec un filet, sans fond de carte (placé après la règle générique des cartes). */
+.pub-how .cols3 > div { background: none; border-radius: 0; padding: 18px 0 0; border-top: 2px solid var(--line); }
+
+/* Bulle d'attente du chat : largeur fixe (et non calculée d'après son contenu), et la colonne de suivi prend la place
+   restante sans largeur minimale. Sinon la piste de la barre dépasse à droite de la bulle. */
+.cmsg--bot .cmsg__b:has(.wp) { flex: 1 1 auto; max-width: 560px; min-width: 0; }
+.wp-m .wp { flex: 1; min-width: 0; }

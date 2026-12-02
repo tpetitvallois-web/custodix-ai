@@ -156,9 +156,9 @@ const secWays = (tint = false) => `
   <section class="sec${tint ? " sec--tint" : ""}"><div class="wrap">
     <h2>${t("ways.title")}</h2>
     <div class="ways">
-      <a class="way way--main" href="/app/nouveau"><span class="way__tag">${t("way.reco")}</span><span class="way__ic">${ICON.chat}</span><h3>${t("way.chat.t")}</h3><p>${t("way.chat.d")}</p><span class="way__go">${t("way.chat.cta")}${ICON.arrow}</span></a>
-      <a class="way" href="/app/connecteur"><span class="way__ic">${ICON.plug}</span><h3>${t("way.mcp.t")}</h3><p>${t("way.mcp.d")}</p><span class="way__go">${t("way.mcp.cta")}${ICON.arrow}</span></a>
-      <a class="way" href="/app/nouveau/formulaire"><span class="way__ic">${ICON.files}</span><h3>${t("way.form.t")}</h3><p>${t("way.form.d")}</p><span class="way__go">${t("way.form.cta")}${ICON.arrow}</span></a>
+      <a class="way way--main" href="/app/nouveau"><span class="way__ic">${ICON.chat}</span><h3>${t("way.chat.t")}</h3><p>${t("way.chat.d")}</p><span class="way__go">${t("way.chat.cta")}</span></a>
+      <a class="way" href="/app/connecteur"><span class="way__ic">${ICON.plug}</span><h3>${t("way.mcp.t")}</h3><p>${t("way.mcp.d")}</p><span class="way__go">${t("way.mcp.cta")}</span></a>
+      <a class="way" href="/app/nouveau/formulaire"><span class="way__ic">${ICON.files}</span><h3>${t("way.form.t")}</h3><p>${t("way.form.d")}</p><span class="way__go">${t("way.form.cta")}</span></a>
     </div>
   </div></section>`;
 
@@ -223,12 +223,6 @@ const secCta = () => `
     <div class="cta-band"><a class="btn btn--light btn--lg" href="/app/nouveau">${t("way.chat.cta")}</a><a class="btn btn--outline-light btn--lg" href="/demo">${t("cta.demo")}</a><a class="btn btn--outline-light btn--lg" href="/app/connecteur">${t("cta.mcp")}</a></div>
   </div></section>`;
 
-const secMore = (current) => `
-  <section class="sec"><div class="wrap">
-    
-    <div class="more">${PAGES.filter(([k]) => k !== current).map(([k, title, d]) => `<a href="/${k}"><strong>${t(title)}</strong><span>${t(d)}</span><span class="more__go">${ICON.arrow}</span></a>`).join("")}</div>
-  </div></section>`;
-
 function done(root) { bindPreview(root); bindRegistry(root); window.scrollTo(0, 0); }
 
 // Accueil : la barre de l'assistant d'abord, puis l'écran d'analyse réel.
@@ -249,7 +243,6 @@ export function renderLanding(root) {
     </section>
     ${secWays()}
     ${secRoles()}
-    ${secMore(null)}
     ${secRegistry()}
     ${secCta()}`);
   askBar(root.querySelector("#hero-ask"), { tone: "dark", chips: 6 });
@@ -259,13 +252,13 @@ export function renderLanding(root) {
 
 export function renderProduct(root) {
   document.title = `${t("nav.product")}, Aucteva`;
-  siteLayout(root, `${pageHero(t("nav.product"), t("product.title"), t("product.lead"))}${secProblem()}${secDims()}${secRoles()}${secRegistry()}${secMore("produit")}${secCta()}`, "produit");
+  siteLayout(root, `${pageHero(t("nav.product"), t("product.title"), t("product.lead"))}${secProblem()}${secDims()}${secRoles()}${secRegistry()}${secCta()}`, "produit");
   done(root);
 }
 
 export function renderHow(root) {
   document.title = `${t("nav.how")}, Aucteva`;
-  siteLayout(root, `${pageHero(t("nav.how"), t("howp.title"), t("howp.lead"))}${secWays()}${secHow()}${secPreview(false)}${secRoles()}${secMore("fonctionnement")}${secCta()}`, "fonctionnement");
+  siteLayout(root, `${pageHero(t("nav.how"), t("howp.title"), t("howp.lead"))}${secWays()}${secHow()}${secPreview(false)}${secRoles()}${secCta()}`, "fonctionnement");
   done(root);
 }
 
@@ -290,7 +283,7 @@ export function renderCases(root) {
       <h2>${t("cases.real.title")}</h2><p class="sec__lead">${t("cases.real.body")}</p>
       <div id="real" style="margin-top:28px"><span class="sk" style="height:120px"></span></div>
     </div></section>
-    ${secMore("cas-usage")}${secCta()}`, "cas-usage");
+    ${secCta()}`, "cas-usage");
   root.querySelectorAll("[data-run]").forEach((b) => b.addEventListener("click", () => runScenario(b.dataset.run, b.dataset.mode, b)));
   root.querySelectorAll("[data-ask]").forEach((b) => b.addEventListener("click", async () => {
     const ex = EXAMPLES.find((x) => x.scn === b.dataset.ask), s = SCENARIOS.find((x) => x.id === b.dataset.ask);
@@ -314,7 +307,7 @@ export function renderSecurity(root) {
       <div><h2>${t("secp.data.title")}</h2><p style="margin-top:24px"><a class="btn btn--secondary" href="/confidentialite">${t("secp.data.link")}</a></p></div>
       <ul class="facts">${[1, 2, 3, 4].map((i) => `<li>${t(`secp.data.${i}`)}</li>`).join("")}</ul>
     </div></section>
-    ${secMore("securite")}${secCta()}`, "securite");
+    ${secCta()}`, "securite");
   done(root);
 }
 
@@ -394,7 +387,7 @@ const LEGAL = {
   conditions: {
     titre: "Conditions d'utilisation",
     corps: `
-      <p>Aucteva est une démonstration réalisée pour le concours Make AI Happen 2026. Le service est gratuit, sans compte et sans engagement.</p>
+      <p>Aucteva est un projet étudiant de l'Université Paris 1 Panthéon-Sorbonne. Le service est gratuit, sans compte et sans engagement.</p>
       <h2>Ce que fait le service</h2>
       <p>Aucteva lit le contrat ou les conditions d'utilisation d'un outil d'intelligence artificielle, relève les clauses sur huit domaines de vigilance et prépare un projet d'avis d'autorisation. Chaque citation est vérifiée mot pour mot dans le texte déposé. Le niveau de vigilance, les points bloquants et l'avis sont calculés par des règles fixes.</p>
       <h2>Ce que le service ne fait pas</h2>
