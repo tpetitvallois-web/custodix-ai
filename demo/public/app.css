@@ -1096,3 +1096,7 @@ body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 {
 .langbtn__o { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 7px; border-radius: 7px; opacity: .6; font-weight: 500; }
 .langbtn__o.is-on { opacity: 1; background: rgba(255,255,255,.14); font-weight: 600; }
 .langbtn__o svg { width: 18px; height: 12px; border-radius: 2px; display: block; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+
+/* Mention open source et données ouvertes, dans la section de preuve (fond bleu) */
+.pub-open { margin: 14px 0 0; color: rgba(255,255,255,.78); font-size: 15.5px; }
+.pub-open a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }

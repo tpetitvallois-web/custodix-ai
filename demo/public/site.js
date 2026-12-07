@@ -46,7 +46,7 @@ export function siteLayout(root, inner, active = "", { zone = "pro" } = {}) {
     <footer class="sitefoot">
       <div class="wrap sitefoot__in">
         <div>${LOGO}<p style="max-width:520px;margin:0">${pub ? (EN ? "Aucteva Free helps you understand what you accept when you use an AI tool. It explains a text and is not legal advice." : "Aucteva Free t'aide à comprendre ce que tu acceptes en utilisant un outil d'IA. Il explique un texte et ne constitue pas un conseil juridique.") : t("footer.line")}</p></div>
-        <nav aria-label="Footer">${pub ? `<a href="/pro">Aucteva Pro</a><a href="/tarifs">${EN ? "Pricing" : "Tarifs"}</a>` : `<a href="/">Aucteva Free</a><a href="/app">${t("nav.app")}</a><a href="/app/connecteur">${t("footer.connector")}</a>`}<a href="/conditions">${t("footer.terms")}</a><a href="/confidentialite">${t("footer.privacy")}</a></nav>
+        <nav aria-label="Footer">${pub ? `<a href="/pro">Aucteva Pro</a><a href="/tarifs">${EN ? "Pricing" : "Tarifs"}</a>` : `<a href="/">Aucteva Free</a><a href="/app">${t("nav.app")}</a><a href="/app/connecteur">${t("footer.connector")}</a>`}<a href="https://github.com/tpetitvallois-web/custodix-ai" target="_blank" rel="noopener">${EN ? "Open source" : "Code source"}</a><a href="https://huggingface.co/datasets/tom-petitv/aucteva-ai-terms-of-use" target="_blank" rel="noopener">${EN ? "Open data" : "Données ouvertes"}</a><a href="/conditions">${t("footer.terms")}</a><a href="/confidentialite">${t("footer.privacy")}</a></nav>
       </div>
     </footer>`;
   const dds = [...root.querySelectorAll(".navdd")];

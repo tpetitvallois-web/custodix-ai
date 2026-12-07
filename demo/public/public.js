@@ -366,6 +366,7 @@ export function renderPublic(root) {
       <div>
         <h2>${L("Ne nous crois pas sur parole", "Don't take our word for it")}</h2>
         <p class="sec__lead">${L("Le modèle lit, puis le code vérifie. Chaque citation est cherchée mot pour mot dans le texte d'origine, et une citation introuvable est écartée avant d'arriver jusqu'à toi.", "The model reads, then the code checks. Every quote is searched word for word in the original text, and a quote that cannot be found is discarded before it reaches you.")}</p>
+        <p class="pub-open">${L(`Le code d'Aucteva est <a href="https://github.com/tpetitvallois-web/custodix-ai" target="_blank" rel="noopener">open source</a>, et ses lectures sont publiées en <a href="https://huggingface.co/datasets/tom-petitv/aucteva-ai-terms-of-use" target="_blank" rel="noopener">données ouvertes</a> sur Hugging Face : tu peux tout vérifier toi-même.`, `Aucteva's code is <a href="https://github.com/tpetitvallois-web/custodix-ai" target="_blank" rel="noopener">open source</a>, and its readings are published as <a href="https://huggingface.co/datasets/tom-petitv/aucteva-ai-terms-of-use" target="_blank" rel="noopener">open data</a> on Hugging Face: you can check everything yourself.`)}</p>
       </div>
       <div class="pub-stats">
         <div><span class="pub-stat">315 / 315</span><span>${L("citations retrouvées mot pour mot", "quotes found word for word")}</span></div>

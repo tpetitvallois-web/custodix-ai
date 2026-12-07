@@ -1,7 +1,7 @@
 # Sopra Steria International Student Challenge 2026-2027, dépôt Aucteva
 
 Page : https://soprasteriachallenge.agorize.com (catégorie **France**, pays de résidence).
-Équipe de 3 à 5 étudiants : Céline Lin, Tom Petit Vallois, **3e membre à trouver**.
+Équipe de 3 à 5 étudiants : Céline Lin, Enora Le Hello, Tom Petit Vallois.
 Un étudiant ne peut être que dans une seule équipe, et une équipe ne dépose qu'un seul projet.
 
 ## Dates (relevées le 2026-11-27)
@@ -11,7 +11,7 @@ Un étudiant ne peut être que dans une seule équipe, et une équipe ne dépose
 
 ## Ce qui est demandé (FAQ)
 6 slides en anglais, en PDF : idée, lien avec le thème, innovation, technologies, business plan, impact sociétal.
-Fichier : `Aucteva_Sopra-Steria-Challenge_2026-2027.pdf`, produit par `../deck/build-sopra.js` (même gabarit que le deck KPMG, `build.js`) puis soffice. Captures : `../deck/shots-sopra.js`. L'ancien `deck.html` (HTML, autre style) est abandonné depuis le 2026-11-27.
+Fichier : `Aucteva_Sopra-Steria-Challenge_2026-2027.pdf` (8 pages), fait dans le **gabarit officiel** `template/Template_2026_Final.pptx` par `template/fill_template.py` (python-pptx) puis soffice. Couverture, bandeau et sommaire du gabarit gardés tels quels ; une slide par rubrique, plus l'annexe. L'ancien deck à notre charte (`../deck/build-sopra.js`, Canva DAHchgtx4qs) est remplacé : `Aucteva_Sopra-Steria-Challenge_2026-2027_ancien-gabarit.pdf`.
 
 ## Champs du formulaire (à adapter selon ce que la plateforme affiche)
 - Project name : Aucteva
@@ -20,5 +20,5 @@ Fichier : `Aucteva_Sopra-Steria-Challenge_2026-2027.pdf`, produit par `../deck/b
 - Live prototype : https://aucteva.pages.dev (accueil grand public ; Aucteva Pro sur https://aucteva.pages.dev/pro)
 
 ## À compléter avant le dépôt
-- Remplacer « [3rd member] » dans `../deck/build-sopra.js` (slide 1), puis relancer le build et soffice.
+- Équipe complète dans le deck depuis le 2026-12-07 (constante `TEAM` de `template/fill_template.py`, slides 2 et 8).
 - Nommer l'association partenaire sur la slide 6 si elle est confirmée avant le dépôt.
