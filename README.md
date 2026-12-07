@@ -17,3 +17,8 @@ de Kleros AI en Custodix AI le même soir, avec un ton de cabinet d'avocats (avi
 - textes-agorize.md et custodix-ai-1024x576.png (cover.js) : nom, description, image, résumé, checklist de dépôt.
 
 Le nom est une constante : BRAND dans demo/public/engine.js et deck/build.js, plus cover.js et les textes.
+
+## Open source et données ouvertes
+
+- Le code est publié sous licence MIT (fichier `LICENSE`). Les textes de `contrats-reels/` appartiennent à leurs éditeurs et n'entrent pas dans cette licence.
+- dataset/ : le jeu de données ouvert des lectures (44 documents, 505 constats avec leur citation exacte), destiné à Hugging Face sous licence CC BY 4.0. `python3 dataset/build_dataset.py` le reconstruit depuis le registre en ligne dans `dataset/hf/` ; la fiche est rédigée dans `dataset/README.hf.md`.
