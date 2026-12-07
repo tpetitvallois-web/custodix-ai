@@ -21,4 +21,4 @@ Le nom est une constante : BRAND dans demo/public/engine.js et deck/build.js, pl
 ## Open source et données ouvertes
 
 - Le code est publié sous licence MIT (fichier `LICENSE`). Les textes de `contrats-reels/` appartiennent à leurs éditeurs et n'entrent pas dans cette licence.
-- dataset/ : le jeu de données ouvert des lectures (44 documents, 505 constats avec leur citation exacte), destiné à Hugging Face sous licence CC BY 4.0. `python3 dataset/build_dataset.py` le reconstruit depuis le registre en ligne dans `dataset/hf/` ; la fiche est rédigée dans `dataset/README.hf.md`.
+- dataset/ : le jeu de données ouvert des lectures (44 documents, 505 constats avec leur citation exacte), publié sur Hugging Face (https://huggingface.co/datasets/tom-petitv/aucteva-ai-terms-of-use) sous licence CC BY 4.0. Republier : `~/Library/Python/3.11/bin/hf upload tom-petitv/aucteva-ai-terms-of-use dataset/hf . --repo-type dataset`. `python3 dataset/build_dataset.py` le reconstruit depuis le registre en ligne dans `dataset/hf/` ; la fiche est rédigée dans `dataset/README.hf.md`.
