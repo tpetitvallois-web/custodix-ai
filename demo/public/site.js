@@ -1,5 +1,5 @@
 // Site public d'Aucteva : accueil, démonstration, pages légales, page introuvable.
-import { t, getLang, setLang } from "./i18n.js";
+import { t, getLang, setLang, langButton } from "./i18n.js";
 import { api, esc, fmtInt, fmtDay, ICON, LOGO, copy, avisPill, decisionPill, dimensionsOf, statusKey, CLAUSE, clausePill, slug, countWords, toast, go, rerender } from "./ui.js";
 import { analyse, avenant, amendmentClauses } from "./engine.js";
 import { SCENARIOS } from "./scenarios.js";
@@ -8,7 +8,7 @@ import { askBar, startConversation, EXAMPLES } from "./ask.js";
 
 const DIM_IDS = ["training", "retention", "transfer", "subprocessors", "security", "liability", "oversight", "transparency"];
 
-// Deux zones sous une seule marque : « Aucteva pour tous » (accueil, gratuit) et « Aucteva Pro » (entreprises, /pro et ses pages).
+// Deux zones sous une seule marque : « Aucteva Free » (accueil, gratuit) et « Aucteva Pro » (entreprises, /pro et ses pages).
 export function siteLayout(root, inner, active = "", { zone = "pro" } = {}) {
   const EN = getLang() === "en", cur = (k) => (k === active ? ' aria-current="page"' : "");
   const pub = zone === "public";
@@ -27,17 +27,17 @@ export function siteLayout(root, inner, active = "", { zone = "pro" } = {}) {
         item("/#g-2", EN ? "Creation, work and studies" : "Création, travail et études", "Midjourney, Zoom, Google Workspace..."),
         item("/#outils", EN ? "The whole library" : "Toute la bibliothèque", EN ? "15 tools already read" : "15 outils déjà lus"),
       ]) + `<a class="only-m" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a><a class="only-m" href="/pro">Aucteva Pro</a>`
-    : `<a href="/">${EN ? "For everyone" : "Pour tous"}</a>` + dd(EN ? "Product" : "Produit", PAGES.map(([k, l, m]) => item(`/${k}`, t(l), t(m), k))) + `<a class="only-m" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a>`;
+    : `<a class="only-m" href="/">Aucteva Free</a>` + dd(EN ? "Product" : "Produit", PAGES.map(([k, l, m]) => item(`/${k}`, t(l), t(m), k))) + `<a class="only-m" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a>`;
   root.innerHTML = `
     <a class="skip" href="#contenu">${EN ? "Skip to content" : "Aller au contenu"}</a>
     <header class="sitebar" id="sitebar">
       <div class="wrap sitebar__in">
         <nav class="sitenav" aria-label="${EN ? "Main" : "Principale"}">${nav}</nav>
-        <a class="home" href="${pub ? "/" : "/pro"}" aria-label="${pub ? "Aucteva, accueil" : "Aucteva Pro, accueil"}">${LOGO}${pub ? "" : `<span class="logo-pro">Pro</span>`}</a>
+        <a class="home" href="${pub ? "/" : "/pro"}" aria-label="${pub ? "Aucteva Free" : "Aucteva Pro"}${EN ? ", home" : ", accueil"}">${LOGO}${pub ? "" : `<span class="logo-pro">Pro</span>`}</a>
         <div class="sitebar__actions">
           <a class="sitebar__link" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a>
-          <button type="button" class="langbtn" data-lang aria-label="${t("lang.switch")}">${t("lang.code")}</button>
-          ${pub ? `<a class="btn btn--light btn--sm" href="/pro">Aucteva Pro</a>` : `<a class="btn btn--light btn--sm" href="/demo">${t("nav.demo")}</a>`}
+          ${langButton()}
+          ${pub ? `<a class="btn btn--light btn--sm" href="/pro">Aucteva Pro</a>` : `<a class="btn btn--outline-light btn--sm" href="/">Aucteva Free</a><a class="btn btn--light btn--sm" href="/demo">${t("nav.demo")}</a>`}
           <button type="button" class="sitebar__menu" aria-expanded="false" aria-controls="sitebar" aria-label="Menu">${ICON.menu}</button>
         </div>
       </div>
@@ -45,8 +45,8 @@ export function siteLayout(root, inner, active = "", { zone = "pro" } = {}) {
     <main id="contenu" class="site">${inner}</main>
     <footer class="sitefoot">
       <div class="wrap sitefoot__in">
-        <div>${LOGO}<p style="max-width:520px;margin:0">${pub ? (EN ? "Aucteva for everyone helps you understand what you accept when you use an AI tool. It explains a text and is not legal advice." : "Aucteva pour tous t'aide à comprendre ce que tu acceptes en utilisant un outil d'IA. Il explique un texte et ne constitue pas un conseil juridique.") : t("footer.line")}</p></div>
-        <nav aria-label="Footer">${pub ? `<a href="/pro">Aucteva Pro</a><a href="/tarifs">${EN ? "Pricing" : "Tarifs"}</a>` : `<a href="/">${EN ? "Aucteva for everyone" : "Aucteva pour tous"}</a><a href="/app">${t("nav.app")}</a><a href="/app/connecteur">${t("footer.connector")}</a>`}<a href="/conditions">${t("footer.terms")}</a><a href="/confidentialite">${t("footer.privacy")}</a></nav>
+        <div>${LOGO}<p style="max-width:520px;margin:0">${pub ? (EN ? "Aucteva Free helps you understand what you accept when you use an AI tool. It explains a text and is not legal advice." : "Aucteva Free t'aide à comprendre ce que tu acceptes en utilisant un outil d'IA. Il explique un texte et ne constitue pas un conseil juridique.") : t("footer.line")}</p></div>
+        <nav aria-label="Footer">${pub ? `<a href="/pro">Aucteva Pro</a><a href="/tarifs">${EN ? "Pricing" : "Tarifs"}</a>` : `<a href="/">Aucteva Free</a><a href="/app">${t("nav.app")}</a><a href="/app/connecteur">${t("footer.connector")}</a>`}<a href="/conditions">${t("footer.terms")}</a><a href="/confidentialite">${t("footer.privacy")}</a></nav>
       </div>
     </footer>`;
   const dds = [...root.querySelectorAll(".navdd")];

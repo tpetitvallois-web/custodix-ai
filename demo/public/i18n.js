@@ -348,7 +348,8 @@ const DICT = {
   },
 };
 
-let lang = "fr";
+// Langue par défaut : l'anglais. Le choix du visiteur (bouton EN / FR) est retenu dans le navigateur.
+let lang = "en";
 try { const s = localStorage.getItem("aucteva.lang"); if (s === "en" || s === "fr") lang = s; } catch { /* stockage indisponible */ }
 if (typeof document !== "undefined") document.documentElement.lang = lang;
 
@@ -358,6 +359,12 @@ export function setLang(l) {
   if (typeof document !== "undefined") document.documentElement.lang = lang;
   try { localStorage.setItem("aucteva.lang", lang); } catch { /* stockage indisponible */ }
 }
+// Sélecteur de langue : les deux langues côte à côte, chacune avec son drapeau, la langue active mise en avant.
+const FLAG = {
+  en: '<svg viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#C8102E" stroke-width="2"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#C8102E" stroke-width="6"/></svg>',
+  fr: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg>',
+};
+export const langButton = () => `<button type="button" class="langbtn" data-lang aria-label="${lang === "en" ? "Passer le site en français" : "Switch the site to English"}">${["en", "fr"].map((l) => `<span class="langbtn__o${l === lang ? " is-on" : ""}">${FLAG[l]}${l.toUpperCase()}</span>`).join("")}</button>`;
 // En français, une espace insécable précède « ? », « ! », « : » et « ; » pour qu'ils ne tombent jamais seuls en début de ligne.
 export const nbsp = (s) => (typeof s === "string" ? s.replace(/ ([?!:;])/g, "\u00a0$1") : s);
 export function t(key) { const v = DICT[lang][key] ?? DICT.fr[key] ?? key; return lang === "fr" ? nbsp(v) : v; }

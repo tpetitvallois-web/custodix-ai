@@ -18,7 +18,7 @@ export const LIBRARY = [
   { group: ["Assistants et chatbots", "Assistants and chatbots"], items: [
     { id: "CX-2026-0064", name: "ChatGPT", doc: ["Conditions d'utilisation pour l'Europe", "Europe Terms of Use"] },
     { id: "CX-2026-0065", name: "Gemini", doc: ["Centre de confidentialité des applis Gemini", "Gemini Apps Privacy Hub"] },
-    { id: "CX-2026-0066", name: "Snapchat et My AI", doc: ["Conditions d'utilisation", "Terms of Service"] },
+    { id: "CX-2026-0066", name: "Snapchat My AI", doc: ["Conditions d'utilisation", "Terms of Service"] },
     { id: "CX-2026-0013", name: "DeepSeek", doc: ["Conditions d'utilisation", "Terms of Use"] },
     { id: "CX-2026-0012", name: "Character.AI", doc: ["Conditions d'utilisation", "Terms of Service"] },
     { id: "CX-2026-0015", name: "Grammarly", doc: ["Conditions d'utilisation", "Terms of Service"] },
@@ -530,7 +530,7 @@ export function renderPricing(root) {
     </div></section>
     <section class="pub-sec pub-sec--alt pub-pricing"><div class="wrap">
       <div class="plans">
-        ${plan({ name: L("Pour tous", "For everyone"), who: L("Particuliers, étudiants, familles", "Individuals, students, families"), price: "0 €", unit: L("pour toujours, sans inscription", "forever, no sign-up"), cta: `<a class="btn btn--secondary plan__cta" href="/#outils">${L("Choisir un outil", "Pick a tool")}</a>`, items: [
+        ${plan({ name: "Aucteva Free", who: L("Particuliers, étudiants, familles", "Individuals, students, families"), price: "0 €", unit: L("pour toujours, sans inscription", "forever, no sign-up"), cta: `<a class="btn btn--secondary plan__cta" href="/#outils">${L("Choisir un outil", "Pick a tool")}</a>`, items: [
           L("La bibliothèque des outils d'IA déjà lus", "The library of AI tools already read"),
           L("La lecture de tout autre outil, dans une limite quotidienne", "Reading of any other tool, within a daily limit"),
           L("Des réponses simples, chacune appuyée sur la phrase exacte du contrat", "Plain answers, each backed by the exact sentence of the contract"),

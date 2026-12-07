@@ -1,5 +1,5 @@
 // Application d'Aucteva : coque avec navigation latérale, vue d'ensemble, outils, dossiers, file de validation, registre, paramètres, connecteur.
-import { t, getLang, setLang } from "./i18n.js";
+import { t, getLang, setLang, langButton } from "./i18n.js";
 import { api, esc, fmtInt, fmtDay, fmtStamp, ICON, LOGO, stage, stagePill, avisPill, decisionPill, copy, toast, rerender } from "./ui.js";
 import { askBar } from "./ask.js";
 
@@ -32,7 +32,7 @@ export function shellLayout(root, current, { flush = false } = {}) {
         </nav>
         <div class="side__foot">
           <span class="side__badge">${t("app.demoBadge")}</span>
-          <button type="button" class="langbtn" data-lang>${t("lang.code")}</button>
+          ${langButton()}
           <a href="/pro">${ICON.back}${t("app.site")}</a>
         </div>
       </aside>
