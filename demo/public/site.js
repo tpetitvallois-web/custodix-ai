@@ -399,7 +399,7 @@ const LEGAL = {
       <p>Vous restez titulaire des documents que vous déposez et des avis, synthèses et avenants produits pour vos dossiers. L'équipe Aucteva ne revendique aucun droit sur ces documents ni sur ces résultats.</p>
       <p>L'équipe Aucteva s'interdit d'utiliser vos documents, messages et résultats pour entraîner, affiner ou améliorer un modèle d'intelligence artificielle, le sien ou celui d'un tiers. Chez le fournisseur du modèle de langage, l'utilisation des textes transmis pour l'amélioration de ses modèles est désactivée.</p>
       <h2>Conservation et suppression</h2>
-      <p>Les dossiers, conversations et documents sont supprimés au plus tard le 31 décembre 2026. Sur simple demande, un dossier est supprimé dans les 30 jours.</p>
+      <p>Les dossiers, conversations et documents sont supprimés au plus tard le 31 mai 2027. Sur simple demande, un dossier est supprimé dans les 30 jours.</p>
       <h2>Sécurité</h2>
       <p>Les données sont chiffrées en transit, par une connexion HTTPS imposée, et au repos, par l'hébergeur. Aucune clé n'est exposée dans le navigateur. Le lecteur des contrats n'accède au registre qu'avec un jeton secret. Les adresses IP sont réduites à une empreinte renouvelée chaque jour.</p>
       <h2>Incidents</h2>
@@ -435,9 +435,9 @@ const LEGAL = {
       <h2>Sous-traitants</h2>
       <p>Cloudflare héberge le site et le registre. Le fournisseur du modèle de langage lit les contrats. GitHub sert à la lecture de secours. Tout nouveau sous-traitant est annoncé sur cette page 30 jours avant d'intervenir. Vous pouvez vous y opposer en demandant la suppression de vos dossiers.</p>
       <h2>Durée de conservation</h2>
-      <p>Les dossiers et conversations sont supprimés au plus tard le 31 décembre 2026, après la finale du concours Make AI Happen. Sur simple demande, un dossier est supprimé dans les 30 jours.</p>
+      <p>Les dossiers et conversations sont supprimés au plus tard le 31 mai 2027, un mois après la finale du Sopra Steria International Student Challenge, prévue le 22 avril 2027. Sur simple demande, un dossier est supprimé dans les 30 jours.</p>
       <h2>Vos droits</h2>
-      <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition et de limitation. Pour l'exercer ou faire retirer un dossier, contactez l'équipe Aucteva sur la plateforme du concours Make AI Happen. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>`,
+      <p>Vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition et de limitation. Pour l'exercer ou faire retirer un dossier, contactez l'équipe Aucteva sur la plateforme Agorize du Sopra Steria International Student Challenge. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>`,
   },
 };
 
