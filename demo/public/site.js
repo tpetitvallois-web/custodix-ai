@@ -27,7 +27,8 @@ export function siteLayout(root, inner, active = "", { zone = "pro" } = {}) {
         item("/#g-2", EN ? "Creation, work and studies" : "Création, travail et études", "Midjourney, Zoom, Google Workspace..."),
         item("/#outils", EN ? "The whole library" : "Toute la bibliothèque", EN ? "15 tools already read" : "15 outils déjà lus"),
       ]) + `<a class="only-m" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a><a class="only-m" href="/pro">Aucteva Pro</a>`
-    : `<a class="only-m" href="/">Aucteva Free</a>` + dd(EN ? "Product" : "Produit", PAGES.map(([k, l, m]) => item(`/${k}`, t(l), t(m), k))) + `<a class="only-m" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a>`;
+    // Version Pro : le retour vers Aucteva Free et les tarifs passent à gauche, pour ne garder à droite que la langue et l'accès à l'application.
+    : `<a href="/">Aucteva Free</a>` + dd(EN ? "Product" : "Produit", PAGES.map(([k, l, m]) => item(`/${k}`, t(l), t(m), k))) + `<a href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a><a class="only-m" href="/app">${t("nav.app.try")}</a>`;
   root.innerHTML = `
     <a class="skip" href="#contenu">${EN ? "Skip to content" : "Aller au contenu"}</a>
     <header class="sitebar" id="sitebar">
@@ -35,9 +36,9 @@ export function siteLayout(root, inner, active = "", { zone = "pro" } = {}) {
         <nav class="sitenav" aria-label="${EN ? "Main" : "Principale"}">${nav}</nav>
         <a class="home" href="${pub ? "/" : "/pro"}" aria-label="${pub ? "Aucteva Free" : "Aucteva Pro"}${EN ? ", home" : ", accueil"}">${LOGO}${pub ? "" : `<span class="logo-pro">Pro</span>`}</a>
         <div class="sitebar__actions">
-          <a class="sitebar__link" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a>
+          ${pub ? `<a class="sitebar__link" href="/tarifs"${cur("tarifs")}>${EN ? "Pricing" : "Tarifs"}</a>` : ""}
           ${langButton()}
-          ${pub ? `<a class="btn btn--light btn--sm" href="/pro">Aucteva Pro</a>` : `<a class="btn btn--outline-light btn--sm" href="/">Aucteva Free</a><a class="btn btn--light btn--sm" href="/demo">${t("nav.demo")}</a>`}
+          ${pub ? `<a class="btn btn--light btn--sm" href="/pro">Aucteva Pro</a>` : `<a class="btn btn--light btn--sm" href="/app">${t("nav.app.try")}</a>`}
           <button type="button" class="sitebar__menu" aria-expanded="false" aria-controls="sitebar" aria-label="Menu">${ICON.menu}</button>
         </div>
       </div>

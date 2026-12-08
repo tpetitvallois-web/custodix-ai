@@ -4,7 +4,7 @@
 const DICT = {
   fr: {
     "brand.tagline": "Gouvernance juridique des outils d'IA",
-    "nav.product": "Produit", "nav.how": "Fonctionnement", "nav.cases": "Cas d'usage", "nav.security": "Sécurité", "nav.demo": "Ouvrir la démo",
+    "nav.product": "Produit", "nav.how": "Fonctionnement", "nav.cases": "Cas d'usage", "nav.security": "Sécurité", "nav.demo": "Ouvrir la démo", "nav.app.try": "Essayer l'application",
     "nav.app": "Application",
     "lang.switch": "English", "lang.code": "EN",
     "footer.line": "Aucteva est un projet étudiant de l'Université Paris 1 Panthéon-Sorbonne. Les avis préparés sont des documents de travail, soumis à la validation d'un avocat.",
@@ -176,7 +176,7 @@ const DICT = {
   },
   en: {
     "brand.tagline": "Legal governance for AI tools",
-    "nav.product": "Product", "nav.how": "How it works", "nav.cases": "Use cases", "nav.security": "Security", "nav.demo": "Open the demo",
+    "nav.product": "Product", "nav.how": "How it works", "nav.cases": "Use cases", "nav.security": "Security", "nav.demo": "Open the demo", "nav.app.try": "Try the app",
     "nav.app": "Application",
     "lang.switch": "Français", "lang.code": "FR",
     "footer.line": "Aucteva is a student project from Université Paris 1 Panthéon-Sorbonne. Prepared opinions are working documents, subject to review by a lawyer.",

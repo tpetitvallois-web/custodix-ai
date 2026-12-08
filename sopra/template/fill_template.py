@@ -123,29 +123,28 @@ S = prs.slides
 
 # ── 2. Idea / concept
 s = S[1]
-headline(s, "Every AI tool. What you really accept.")
+headline(s, "Every AI tool. What you really accept, in seconds.")
 lw = 6.6
 labelled(s, X0, TOP, lw, [
     ("What it is.", "Aucteva is a free website that reads the full terms of use of AI tools, such as ChatGPT, Snapchat My AI or HireVue, and tells people what they really accept."),
-    ("How it works.", "You pick a tool or paste a link to its terms. Aucteva reads the whole text in about 45 seconds and answers plain questions: is my data used for training, how long is it kept, who is liable when the AI is wrong."),
-    ("The value.", "Every answer quotes the exact clause, checked word for word against the source. People check instead of trusting, and they know which setting to change."),
-], size=19, gap=0.22)
-panel(s, X0, 9.55, lw, 2.05)
-tb(s, X0 + 0.3, 9.8, lw - 0.6, 1.6, [
+    ("How it works.", "You ask your question in the chat, pick a tool or paste a link to its terms. Aucteva answers in plain language: is my data used for training, how long is it kept, who is liable when the AI is wrong."),
+    ("The value.", "Terms run to 5,600 words in the middle of our library, in legal English that few people read to the end. Aucteva gives the answer in seconds, and every answer quotes the exact clause, checked word for word against the source."),
+], size=18, gap=0.2)
+panel(s, X0, 9.75, lw, 1.85)
+tb(s, X0 + 0.3, 9.95, lw - 0.6, 1.5, [
     [("Live prototype: ", {"bold": True, "color": PURPLE}), ("aucteva.pages.dev", {"bold": True})],
-    [("Free for everyone, with Aucteva Pro for companies.", {})],
+    [("Free to start, with paid plans for heavy users and companies.", {})],
     [("Team: ", {"bold": True, "color": PURPLE}), (TEAM, {})],
-], size=16, after=4)
+], size=15, after=4)
 rx = X0 + lw + 0.55
 rw = X1 - rx
-h = shot(s, "pub-fiche.png", rx, TOP, rw, "A tool page: each question answered in plain language, with the exact clause and what to do (ChatGPT, Europe Terms of Use).")
-s.shapes.add_picture(str(SHOTS / "mascotte.png"), Inches(X1 - 1.55), Inches(TOP + h + 1.05), height=Inches(1.75))
+shot(s, "pub-home-chat.png", rx, TOP, rw, "The home page: a question typed in the chat and, just below, the live demo. The answer is highlighted in ChatGPT's own terms.")
 
 # ── 3. Link to theme
 s = S[2]
 headline(s, "We trust AI tools with our data without reading the deal.")
 lw = 6.3
-tb(s, X0, TOP, lw, 1.3, ["Every AI tool asks for one click on \"I agree\". Behind it, up to 15,000 words decide what happens to everything we type."], size=20, bold=True)
+tb(s, X0, TOP, lw, 1.3, ["We click \"I agree\" on terms that take 23 minutes to read for a typical AI tool, and more than an hour for the longest."], size=18, bold=True)
 col_title(s, "What nobody reads in the terms", X0, 5.55, lw)
 labelled(s, X0, 6.4, lw, [
     ("Training:", "do my conversations train the AI, and can I opt out?"),
@@ -178,7 +177,7 @@ rx = X0 + lw + 0.6
 rw = X1 - rx
 col_title(s, "How people understand terms today", rx, TOP, rw)
 end = rows(s, rx, TOP + 0.95, rw, ["Approach", "Time", "Limit"], [
-    ["Reading the terms yourself", "15 to 60 min per tool", "Legal English, clauses hard to spot"],
+    ["Reading the terms yourself", "About 23 min per tool", "Legal English, clauses hard to spot"],
     ["Asking a general chatbot", "A few seconds", "No proof: it can misquote or invent a clause"],
     ["Community summaries (ToS;DR)", "Instant, when they exist", "Volunteer-based, general criteria not built for AI"],
     ["Aucteva", "About 45 seconds", "Every quote checked word for word in the source"],
@@ -186,7 +185,7 @@ end = rows(s, rx, TOP + 0.95, rw, ["Approach", "Time", "Limit"], [
 labelled(s, rx, end + 0.12, rw, [
     ("Also new:", "the code is open source (MIT) and the 505 verified findings are an open dataset on Hugging Face, so anyone can check our readings. One reading per version of the terms serves everyone."),
 ], size=17)
-tb(s, rx, 11.75, rw, 0.4, ["Reading time: our estimate for terms of 4,000 to 15,000 words. ToS;DR: tosdr.org."], size=13, color=MUTED)
+tb(s, rx, 11.75, rw, 0.4, ["Reading time: 44 documents of our library (median 5,566 words, longest 17,122) at 238 words a minute (Brysbaert, 2019). ToS;DR: tosdr.org."], size=13, color=MUTED)
 
 # ── 5. Underlying technologies
 s = S[4]
@@ -213,57 +212,61 @@ tb(s, rx, 11.55, rw, 0.4, ["Test runs of November 2026 on the terms of 37 AI too
 
 # ── 6. Business plan
 s = S[5]
-headline(s, "Free for people, paid for by companies.")
-lw = 7.0
-col_title(s, "Target audience and offer", X0, TOP, lw)
-labelled(s, X0, TOP + 0.9, lw, [
-    ("For everyone, free:", "students, young people, families and associations. France alone counts nearly 3 million students who use AI tools for their studies and meet them again in recruitment."),
-    ("Aucteva Pro, for companies:", "an opinion per tool and use case, validated by a lawyer, and a register of authorised tools. Already prototyped."),
-    ("Schools and associations:", "a \"Read before you accept\" workshop kit and a campus licence."),
-], size=17, gap=0.14)
-col_title(s, "Promotion", X0, 8.3, lw)
-labelled(s, X0, 9.2, lw, [
-    ("Campus first:", "workshops at Paris 1 with our partner association, then student unions and other universities."),
-    ("Search and social:", "one public page per tool (\"What do ChatGPT's terms of use say?\"), short demo videos and the Fine Print mascot."),
-], size=16, gap=0.1)
+headline(s, "Free to start, paid to go further.")
+lw = 7.6
+col_title(s, "Offer", X0, TOP, lw)
+end = rows(s, X0, TOP + 0.95, lw, ["Plan", "For whom and what", "Price"], [
+    ["Aucteva Free", "Everyone: the whole library, plus 3 new tools read each month", "0 euros"],
+    ["Aucteva Plus", "Heavy users, startups, independent lawyers: unlimited questions and readings, alerts when terms change", "9 euros a month, to test"],
+    ["Aucteva Pro", "Companies and public bodies: contract read against the use case, opinion validated by a lawyer, register of approved tools", "On quote"],
+], [0.22, 0.56, 0.22], size=15, row_h=[0.85, 1.15, 1.4], head_size=15)
+col_title(s, "Go to market", X0, end + 0.2, lw)
+labelled(s, X0, end + 1.0, lw, [
+    ("Public:", "one page per tool for search (\"What do ChatGPT's terms say?\"), short videos on the clause of the week, partnerships with universities and schools."),
+    ("Companies:", "the EU AI Act asks every company that uses AI to train its staff (Article 4). We reach DPOs and legal teams on LinkedIn, startups through incubators, and law firms as partners."),
+], size=15, gap=0.1)
 rx = X0 + lw + 0.6
 rw = X1 - rx
 col_title(s, "Timeline and targets", rx, TOP, rw)
 end = rows(s, rx, TOP + 0.95, rw, ["Period", "Milestones", "Targets"], [
-    ["Jan to Mar 2027", "Library of the 50 most used AI tools, pilot with the partner association", "2 workshops at Paris 1, 500 readings"],
-    ["Apr to Dec 2027", "Alerts when terms change, 200 tools, workshop kit", "10,000 readings, 2 Pro pilots"],
-    ["2028", "Pro subscriptions finance the free public service", "Break-even on running costs"],
-], [0.24, 0.43, 0.33], size=16, row_h=[1.05, 0.85, 0.85])
+    ["Jan to Mar 2027", "Test the market: user survey, price test for Plus, interviews with DPOs, lawyers and startups", "300 answers, 15 interviews"],
+    ["Apr to Sep 2027", "Launch Plus; train our own reading model, a small open model hosted in Europe", "100 Plus users, 2 Pro pilots"],
+    ["Oct 2027 to 2028", "Alerts when terms change, 200 tools, first Pro contracts", "Break-even on running costs"],
+], [0.24, 0.46, 0.30], size=14, row_h=[1.25, 1.05, 0.85], head_size=15)
 col_title(s, "Estimated budget, year 1", rx, end + 0.2, rw)
-tb(s, rx, end + 1.0, 3.6, 0.8, ["560 euros"], size=32, bold=True, color=PURPLE)
-tb(s, rx + 3.8, end + 0.98, rw - 3.8, 1.2, ["Hosting on Cloudflare Workers about 60, AI readings about 100 (up to 1,000 at 0.10 each), workshop kit and printing about 400."], size=15)
-tb(s, rx, 11.0, rw, 0.9, ["Growth: costs follow the number of tools, not of users, so each new reader costs almost nothing. Figures are team estimates, to refine with the Sopra Steria mentors."], size=14, color=MUTED)
+tb(s, rx, end + 1.0, 3.0, 0.8, ["860 euros"], size=30, bold=True, color=PURPLE)
+tb(s, rx + 3.1, end + 0.95, rw - 3.1, 1.4, ["Hosting about 60, AI readings about 100, training the model on rented GPUs about 300, market tests about 200, school material about 200."], size=14)
+tb(s, rx, 11.25, rw, 0.7, ["Prices and figures are team assumptions, to be checked by the market test and with the Sopra Steria mentors."], size=13, color=MUTED)
 
 # ── 7. Societal impact
 s = S[6]
-headline(s, "People stop clicking \"I agree\" blindly.")
+headline(s, "People and companies stop clicking \"I agree\" blindly.")
 lw = 7.0
-col_title(s, "Who benefits", X0, TOP, lw)
+col_title(s, "For the public", X0, TOP, lw)
 labelled(s, X0, TOP + 0.9, lw, [
-    ("Students", "who use AI tools for their studies and meet them again in recruitment: HireVue, Workable and Welcome to the Jungle are in our library."),
+    ("Students", "who use AI tools for their studies and meet them again in recruitment (HireVue, Workable)."),
     ("Young people", "on companion chatbots such as Character.AI or Snapchat My AI."),
-    ("Associations and small structures", "that adopt AI tools without a lawyer."),
-    ("People less at ease with digital tools,", "reached through our partner association and its workshops."),
-    ("Researchers and journalists,", "who can reuse our open dataset of 505 verified findings on Hugging Face."),
-], size=18, gap=0.18)
-panel(s, X0, 9.85, lw, 1.75)
-tb(s, X0 + 0.3, 9.95, lw - 0.6, 1.55, ["Informed consent, concrete protection and a lasting reflex: check the source before you trust a tool."], size=19, bold=True, color=PURPLE, anchor=MSO_ANCHOR.MIDDLE)
+    ("People less at ease with digital tools,", "who get plain answers instead of legal English."),
+    ("Researchers and journalists,", "who can reuse our open dataset of 505 verified findings."),
+], size=16, gap=0.12)
+col_title(s, "How we measure it", X0, 8.45, lw)
+labelled(s, X0, 9.3, lw, [
+    ("Reach:", "readings served and tools covered."),
+    ("Behaviour change:", "share of users who change a setting, asked after each reading."),
+    ("Critical reflex:", "share of users who open the source to check an answer."),
+], size=15, gap=0.06)
 rx = X0 + lw + 0.6
 rw = X1 - rx
-col_title(s, "How we measure it", rx, TOP, rw)
-end = rows(s, rx, TOP + 0.95, rw, ["Indicator", "Measure"], [
-    ["Reach", "Readings served, tools covered, workshop participants"],
-    ["Behaviour change", "Share of users who change a setting or a habit, asked in one question after each reading"],
-    ["Critical reflex", "Share of users who open \"See it in the text\" to check an answer"],
-    ["Partners", "Associations and schools that use Aucteva with their public"],
-], [0.3, 0.7], size=17, row_h=[1.0, 1.05, 1.05, 1.0])
-col_title(s, "Partner association and CSR award", rx, end + 0.25, rw)
-tb(s, rx, end + 1.1, rw, 2.0, ["We will work with a French digital-inclusion association. If we win the CSR award, its 5,000 euros will fund free \"Read before you accept\" workshops with its public, and the team's share will keep the library free."], size=16)
+col_title(s, "For European innovation", rx, TOP, rw)
+tb(s, rx, TOP + 0.9, rw, 1.6, ["When a European startup pastes its code, its business plan or customer data into an American or Chinese AI tool, the terms decide what the vendor may do with it. Few teams read them before they start."], size=16)
+col_title(s, "What we found in real terms", rx, 6.35, rw)
+end = rows(s, rx, 7.2, rw, ["Tool", "What the terms allow"], [
+    ["Character.AI", "A perpetual, irrevocable licence on users' content"],
+    ["Snapchat My AI", "A worldwide, sublicensable licence on content"],
+    ["ChatGPT", "Use of content worldwide to develop its services, unless you opt out"],
+    ["DeepSeek", "Terms of use silent on where the data goes"],
+], [0.3, 0.7], size=15, row_h=[0.66, 0.66, 0.9, 0.66], head_size=15)
+tb(s, rx, end + 0.1, rw, 1.0, ["Aucteva flags these clauses before a tool is adopted. In 2027, our own reading model, hosted in Europe, will keep the contracts we read in Europe too."], size=15, bold=True, color=PURPLE)
 
 # ── 8. Appendix
 s = S[7]

@@ -21,4 +21,4 @@ Fichier : `Aucteva_Sopra-Steria-Challenge_2026-2027.pdf` (8 pages), fait dans le
 
 ## À compléter avant le dépôt
 - Équipe complète dans le deck depuis le 2026-12-07 (constante `TEAM` de `template/fill_template.py`, slides 2 et 8).
-- Nommer l'association partenaire sur la slide 6 si elle est confirmée avant le dépôt.
+- Pas d'association nommée dans le deck (décision du 2026-12-08) : elle se choisira plus tard, avec les experts RSE de Sopra Steria si besoin.
