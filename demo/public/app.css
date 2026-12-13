@@ -3,9 +3,9 @@
 :root {
   /* Charte Aucteva, construite sur le modèle de la charte GERERSEUL (même type de couleurs, autres teintes) :
      pétrole = action, pétrole nuit = fonds pleins et titres, jaune surligneur = accent unique (10 % au plus), brume = fonds doux. */
-  --navy: #00425C; --slate: #0A5470; --slate-2: #136583;
+  --navy: #172C3C; --slate: #0A5470; --slate-2: #136583;
   --off: #E8F4F7; --white: #FFFFFF;
-  --mint: #FFC629; --accent: #FFC629; --blue: #0077A3; --blue-ink: #00668C; --gray: #7A8E97;
+  --mint: #DAF9FF; --accent: #DAF9FF; --blue: #0077A3; --blue-ink: #00668C; --gray: #7A8E97;
   --ink: #0E2A36; --ink-2: #3A5560; --muted: #5A707A;
   --line: #DCE7EB; --line-2: #C9D9DF; --surface: #FFFFFF; --sunken: #F2F4F5;
   --ok: #12704C; --ok-bg: #E6F4EE; --warn: #8F5300; --warn-bg: #FCF1DE; --danger: #B42318; --danger-bg: #FDEDEB; --review: #0077A3; --review-bg: #E8F4F7;
@@ -71,7 +71,7 @@ p { margin: 0 0 12px; }
 /* ========== Site public ========== */
 .site { background: var(--white); }
 .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
-.sitebar { position: sticky; top: 0; z-index: 20; background: rgba(0, 66, 92, .97); backdrop-filter: saturate(140%) blur(8px); color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
+.sitebar { position: sticky; top: 0; z-index: 20; background: rgba(23, 44, 60, .97); backdrop-filter: saturate(140%) blur(8px); color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
 .sitebar__in { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 20px; }
 .sitebar .logo__mark { color: #fff; --logo-ink: var(--navy); }
 .sitebar a.home { color: #fff; text-decoration: none; }
@@ -629,7 +629,7 @@ p { margin: 0 0 12px; }
 .way--main { background: var(--navy); border-color: var(--navy); color: #fff; }
 .way--main:hover { border-color: var(--slate-2); }
 .way--main p { color: rgba(255,255,255,.74); }
-.way--main .way__ic { background: rgba(255, 198, 41, .14); color: var(--mint); }
+.way--main .way__ic { background: rgba(218, 249, 255, .14); color: var(--mint); }
 .way--main .way__go { color: var(--mint); }
 .way__tag { position: absolute; top: 24px; right: 24px; font-size: 12px; font-weight: 500; color: var(--navy); background: var(--mint); padding: 3px 9px; border-radius: 999px; }
 .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; margin-top: 8px; border-top: 1px solid var(--line); }
@@ -853,7 +853,7 @@ p { margin: 0 0 12px; }
   .pub-sec { padding: 40px 0 56px; }
 }
 /* Deux zones : bouton Aucteva Pro dans la barre grand public, mention Pro dans la barre entreprise, page Tarifs. */
-.logo-pro { margin-left: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--mint); border: 1px solid rgba(255,198,41,.6); border-radius: 4px; padding: 1px 6px; vertical-align: middle; }
+.logo-pro { margin-left: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--mint); border: 1px solid rgba(218,249,255,.6); border-radius: 4px; padding: 1px 6px; vertical-align: middle; }
 .sitebar a.home { display: inline-flex; align-items: center; }
 .sitenav .only-m { display: none; }
 @media (max-width: 900px) { .sitenav .only-m { display: block; } }
@@ -905,7 +905,7 @@ p { margin: 0 0 12px; }
 .pub-pricing-hero { padding-bottom: 168px; }
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; margin-top: -120px; }
 .plan { position: relative; display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 30px 28px 32px; box-shadow: 0 18px 40px -28px rgba(15,26,44,.35); }
-.plan--featured { background: var(--slate); color: #fff; border: 1px solid rgba(255,198,41,.55); box-shadow: 0 24px 60px -24px rgba(0,0,0,.55); }
+.plan--featured { background: var(--slate); color: #fff; border: 1px solid rgba(218,249,255,.55); box-shadow: 0 24px 60px -24px rgba(0,0,0,.55); }
 .plan__badge { position: absolute; top: 18px; right: 18px; font-size: 12px; font-weight: 600; color: var(--navy); background: var(--mint); padding: 3px 9px; border-radius: 999px; }
 .plan__name { font-size: 21px; }
 .plan__who { margin: 6px 0 22px; color: var(--muted); font-size: 14.5px; }
@@ -958,7 +958,7 @@ p { margin: 0 0 12px; }
 @media (max-width: 1120px) and (min-width: 901px) { .sitenav a { padding: 8px 9px; font-size: 13.5px; } }
 /* Barre flottante en verre (modèle de la barre SGN) : liens à gauche, logo au centre, tarifs, langue et Pro à droite. */
 .sitebar { position: fixed; top: 0; left: 0; right: 0; z-index: 40; background: transparent; backdrop-filter: none; border-bottom: 0; padding: 14px 16px 0; pointer-events: none; }
-.sitebar__in { pointer-events: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; max-width: 1180px; padding: 0 14px 0 10px; border-radius: 20px; background: rgba(0, 66, 92, .86); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 10px 30px -14px rgba(0, 20, 30, .55), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.sitebar__in { pointer-events: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 64px; max-width: 1180px; padding: 0 14px 0 10px; border-radius: 20px; background: rgba(23, 44, 60, .86); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 10px 30px -14px rgba(0, 20, 30, .55), inset 0 1px 0 rgba(255, 255, 255, .08); }
 .sitebar .home { justify-self: center; }
 .sitebar .sitenav { justify-self: start; display: flex; align-items: center; gap: 2px; }
 .sitebar__actions { justify-self: end; }
@@ -985,7 +985,7 @@ p { margin: 0 0 12px; }
   .sitebar .home { justify-self: start; grid-column: 1; grid-row: 1; }
   .sitebar__actions { grid-column: 2; grid-row: 1; }
   .sitebar__link { display: none; }
-  .sitebar .sitenav { display: none; justify-self: stretch; position: absolute; top: 66px; left: 10px; right: 10px; box-shadow: 0 24px 50px -20px rgba(0,20,30,.6); flex-direction: column; align-items: stretch; padding: 10px; border-radius: 18px; background: rgba(0, 66, 92, .97); border: 1px solid rgba(255,255,255,.14); }
+  .sitebar .sitenav { display: none; justify-self: stretch; position: absolute; top: 66px; left: 10px; right: 10px; box-shadow: 0 24px 50px -20px rgba(0,20,30,.6); flex-direction: column; align-items: stretch; padding: 10px; border-radius: 18px; background: rgba(23, 44, 60, .97); border: 1px solid rgba(255,255,255,.14); }
   .sitebar.is-open .sitenav { display: flex; }
   .navdd__menu { position: static; min-width: 0; background: rgba(255,255,255,.06); border: 0; box-shadow: none; margin: 4px 0 8px; }
   .navdd__t { color: #fff; } .navdd__d { color: rgba(255,255,255,.65); }
@@ -1105,7 +1105,8 @@ body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 {
    Ivoire en fond, bleu encre pour la structure et les titres, sauge pour les interactions, bleu très clair #DAF9FF en touches rares
    (il remplace l'or mat le 2026-12-13 ; sur fond clair, ses filets et le logo prennent une nuance plus soutenue du même bleu),
    ardoise pour les textes secondaires, blanc pour les surfaces. Les quatre statuts de lecture gardent leurs propres couleurs.
-   La palette s'applique au site (body[data-zone="site"]) ; l'application (/app) garde sa charte. */
+   Les jetons s'appliquent à tout le site, application (/app) comprise depuis le 2026-12-13 ; les réglages de mise en page
+   restent propres au site public (body[data-zone="site"]). */
 :root {
   /* Palette de base */
   --c-ivory: #F5F3ED; --c-ink: #172C3C; --c-sage: #78978A; --c-accent: #DAF9FF; --c-slate: #65727B; --c-white: #FFFFFF;
@@ -1124,7 +1125,7 @@ body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 {
   --st-none: #4F5A61; --st-none-bg: #ECEAE4;
   --st-ok: #2F6B4F; --st-ok-bg: #E2EEE7;
 }
-body[data-zone="site"] {
+body {
   --navy: var(--c-ink); --slate: var(--c-ink-2); --slate-2: var(--c-ink-2);
   --off: var(--c-ivory); --white: var(--c-white); --surface: var(--c-white); --sunken: var(--c-ivory-2);
   --mint: var(--c-accent); --accent: var(--c-accent); --blue: var(--c-sage-ink); --blue-ink: var(--c-sage-ink); --gray: var(--c-slate);
@@ -1252,3 +1253,5 @@ body[data-zone="site"] .pub-drawer.is-open { box-shadow: -12px 0 32px rgba(23, 4
 body[data-zone="site"] .hero__line, body[data-zone="site"] .meter--fiche span { background: var(--c-accent-line); }
 body[data-zone="site"] .cmsg__q { border-left-color: var(--c-accent-line); }
 body[data-zone="site"] .sitefoot, body[data-zone="site"] .sec--navy:not(:last-child) { --logo-gold: var(--c-accent); }
+/* Application : sur la barre latérale et l'en-tête mobile en bleu encre, le logo reprend l'accent #DAF9FF */
+body[data-zone="app"] .side, body[data-zone="app"] .topm, body[data-zone="app"] .sitebar { --logo-gold: var(--c-accent); }

@@ -610,7 +610,7 @@ function bubble(m) {
     ${lib ? `<p class="cmsg__more"><a href="/lire/${lib}">${L(`Voir la fiche complète de ${CURATED.get(lib).name}`, `See the full ${CURATED.get(lib).name} page`)}</a></p>` : ""}
   </div></div>`;
 }
-const MARKI = `<svg viewBox="244 297 356 245" aria-hidden="true"><path fill="#fff" d="M247.2 539 L387 300 L457 300 L529.8 424.5 L459.8 424.5 L422 359.8 L317.2 539 Z M549.1 457.5 L596.8 539 L526.8 539 L500.8 494.6 Z"/><path fill="#FFC629" d="M374 482.5 L391 457 L428 493 L484 444.2 L535 444.2 L428 539 Z"/></svg>`;
+const MARKI = `<svg viewBox="244 297 356 245" aria-hidden="true"><path fill="#fff" d="M247.2 539 L387 300 L457 300 L529.8 424.5 L459.8 424.5 L422 359.8 L317.2 539 Z M549.1 457.5 L596.8 539 L526.8 539 L500.8 494.6 Z"/><path fill="#DAF9FF" d="M374 482.5 L391 457 L428 493 L484 444.2 L535 444.2 L428 539 Z"/></svg>`;
 
 export function renderPublicChat(root, id) {
   document.title = L("Ta question | Aucteva", "Your question | Aucteva");
