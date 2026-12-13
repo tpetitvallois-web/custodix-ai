@@ -412,6 +412,36 @@ def three_stats(prs):
         by[name].left = Inches(x0 + k * col - 0.27)
 
 
+def open_source(prs):
+    """Slide 4 : tout le bandeau parle de l'open source (Tom, 2026-12-13) ; la phrase sur les 99.7 % reste sur les
+    slides 2 et 5. Code sous licence MIT sur GitHub, jeu de données sous CC BY 4.0 sur Hugging Face (README du dépôt)."""
+    from pptx.dml.color import RGBColor
+    from pptx.enum.text import MSO_ANCHOR
+    s4 = prs.slides[3]
+    tests = next(x for x in s4.shapes if x.has_text_frame and "99.7% of quotes" in x.text_frame.text)
+    for x in (tests, next(x for x in s4.shapes if x.name == "Open divider")):
+        x._element.getparent().remove(x._element)
+    band = max((x for x in s4.shapes if x.width > Inches(14) and x.top > Inches(9)), key=lambda x: x.width)
+    sh = next(x for x in s4.shapes if x.name == "Open by design")
+    sh.left, sh.width = tests.left, band.left + band.width - tests.left - Inches(0.4)
+    sh.top, sh.height = band.top, band.height
+    tf = sh.text_frame
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.word_wrap = True
+    body = tf.paragraphs[0]
+    import copy
+    body._p.addprevious(copy.deepcopy(body._p))
+    t, b = tf.paragraphs[0], tf.paragraphs[1]
+    t.runs[0].text = "Aucteva is fully open source, so anyone can check how it works."
+    t.runs[0].font.size, t.runs[0].font.bold = Pt(24), True
+    t.runs[0].font.color.rgb = RGBColor.from_string(YELLOW)
+    b.runs[0].text = ("The code is published on GitHub under the MIT licence, and our readings form an open dataset "
+                      "on Hugging Face under CC BY 4.0.")
+    b.runs[0].font.size, b.runs[0].font.bold = Pt(16), False
+    b.runs[0].font.color.rgb = RGBColor.from_string("FFFFFF")
+    b.space_before = Pt(6)
+
+
 TITLES = ["Do you know what your AI tools", "One click can commit", "Aucteva stands out", "The AI reads the terms, then",
           "Organisations pay, so", "Aucteva helps people decide", "You can try the Aucteva"]
 SUBTITLES = ["People share conversations", "Aucteva belongs to the", "The map compares existing tools",
@@ -438,6 +468,7 @@ def main(src, out, template=None, palette="blue"):
         deslop(prs)
         demo_badge(prs)
         three_stats(prs)
+        open_source(prs)
     else:
         # Sans gabarit : la ligne « TEAM » ajoutée par l'équipe sur la couverture prend la charte.
         recolor_runs(find(prs.slides[0], "TEAM")._element, False)
