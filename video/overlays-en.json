@@ -1,0 +1,12 @@
+{
+ "en_home": "<div class='cap'>Aucteva reads the terms of use of AI tools for you.</div>",
+ "en_ask": "<div class='cap'>Ask a question in plain words.</div>",
+ "en_read": "<div class='cap'>Aucteva reads the tool's full terms.</div>",
+ "en_badge": "<div class='badge'><svg viewBox='0 0 24 24'><path d='M4 6l7 6-7 6zM13 6l7 6-7 6z' fill='#00425C'/></svg>Waiting sped up</div>",
+ "en_answer": "<div class='cap'>A clear answer, based on the tool's own terms.</div>",
+ "en_quote": "<div class='cap'>Each quotation is found word for word in the original document.</div>",
+ "en_see": "<div class='cap raised wide'>One click opens the original terms, with the passage highlighted.</div>",
+ "en_hl": "<div class='cap'>The exact sentence, in the publisher's own terms.</div>",
+ "en_back": "<div class='cap'>A plain answer, and the source to check it.</div>",
+ "en_end": "<div class='end'><img class='m' src='{DIR}/mascot.png' alt=''><div class='t'><img class='logo' src='{DIR}/logo.svg' alt=''><h2>Understand what you're agreeing to when using AI.</h2><p>Free, at<br><span class='url'>aucteva.pages.dev</span></p></div></div>"
+}

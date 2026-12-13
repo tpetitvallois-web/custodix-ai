@@ -1,0 +1,13 @@
+{
+ "cap_home": "<div class='cap'>Aucteva lit les conditions d'utilisation des outils d'IA à ta place.</div>",
+ "cap_lit": "<div class='cap'>Aucteva lit le contrat de l'outil en entier.</div>",
+ "cap_reponse": "<div class='cap'>La réponse arrive en langage simple.</div>",
+ "cap_citation": "<div class='cap'>Chaque citation est retrouvée mot pour mot dans le contrat.</div>",
+ "cap_fiche": "<div class='cap'>Chaque outil de la bibliothèque a sa fiche, avec les points à risque.</div>",
+ "cap_clic": "<div class='cap'>Un clic suffit pour retrouver la phrase dans le texte d'origine.</div>",
+ "cap_cherche": "<div class='cap'>Pour un outil inconnu, Aucteva cherche ses conditions en ligne.</div>",
+ "cap_trouve": "<div class='cap'>La réponse cite les pages trouvées sur le site de l'éditeur.</div>",
+ "badge": "<div class='badge'><svg viewBox='0 0 24 24'><path d='M4 6l7 6-7 6zM13 6l7 6-7 6z' fill='#00425C'/></svg>Attente accélérée</div>",
+ "end": "<div class='end'><img class='m' src='{DIR}/mascot.png' alt=''><div class='t'><img class='logo' src='{DIR}/logo.svg' alt=''><h2>Avant d'accepter les conditions d'une IA, demande à Aucteva.</h2><p>C'est gratuit, sur<br><span class='url'>aucteva.pages.dev</span></p></div></div>",
+ "cap_verifie": "<div class='cap'>Chaque phrase citée est vérifiée dans ces pages, mot pour mot.</div>"
+}

@@ -1,0 +1,16 @@
+import { start, BASE } from './lib.mjs';
+const s = await start('fiche', { localFront: true });
+const p = s.page;
+await p.goto(BASE + '/lire/CX-2026-0064', { waitUntil: 'networkidle' });
+await s.move(1500, 260, 10); await s.wait(500); await s.rec(); s.mark('top');
+await s.wait(2000);
+await s.moveTo(p.locator('.pub-counts'), 1000, 0.55, 0.5); await s.wait(1200);
+await s.smoothScroll(420, 1600); await s.wait(600);
+const q = p.locator('.pub-q').nth(1);
+await s.moveTo(q.locator('.pub-quote'), 1000, 0.6, 0.5); s.mark('quote'); await s.wait(2000);
+await s.click(q.locator('.pub-see'), 900); s.mark('see');
+await s.wait(800);
+await s.move(1318, 236, 1100);
+await s.wait(4500); s.mark('end');
+await p.screenshot({ path: 'raw/fiche-last.png' });
+await s.stop();
