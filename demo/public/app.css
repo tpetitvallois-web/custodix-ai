@@ -4,11 +4,11 @@
   /* Charte Aucteva, construite sur le modèle de la charte GERERSEUL (même type de couleurs, autres teintes) :
      pétrole = action, pétrole nuit = fonds pleins et titres, jaune surligneur = accent unique (10 % au plus), brume = fonds doux. */
   --navy: #172C3C; --slate: #0A5470; --slate-2: #136583;
-  --off: #E8F4F7; --white: #FFFFFF;
-  --mint: #DAF9FF; --accent: #DAF9FF; --blue: #0077A3; --blue-ink: #00668C; --gray: #7A8E97;
+  --off: #F5F3ED; --white: #FFFFFF;
+  --mint: #DAF9FF; --accent: #DAF9FF; --blue: #4A6A5D; --blue-ink: #4A6A5D; --gray: #7A8E97;
   --ink: #0E2A36; --ink-2: #3A5560; --muted: #5A707A;
   --line: #DCE7EB; --line-2: #C9D9DF; --surface: #FFFFFF; --sunken: #F2F4F5;
-  --ok: #12704C; --ok-bg: #E6F4EE; --warn: #8F5300; --warn-bg: #FCF1DE; --danger: #B42318; --danger-bg: #FDEDEB; --review: #0077A3; --review-bg: #E8F4F7;
+  --ok: #12704C; --ok-bg: #E6F4EE; --warn: #8F5300; --warn-bg: #FCF1DE; --danger: #B42318; --danger-bg: #FDEDEB; --review: #3A4C59; --review-bg: #E8EEEA;
   --sans: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --serif: "Source Serif 4", Georgia, serif;
@@ -157,7 +157,7 @@ p { margin: 0 0 12px; }
 .cite--ok { background: rgba(18, 112, 76, .10); border-bottom-color: var(--ok); }
 .cite.is-focus { outline: 2px solid var(--blue); outline-offset: 2px; }
 .flash { animation: flash 1.2s var(--ease); }
-@keyframes flash { 0%, 30% { background: rgba(255, 198, 41, .55); } 100% { } }
+@keyframes flash { 0%, 30% { background: rgba(125, 191, 208, .35); } 100% { } }
 .tabs { display: inline-flex; gap: 2px; padding: 3px; background: var(--sunken); border-radius: 9px; border: 1px solid var(--line); flex-wrap: wrap; }
 .tabs button, .tabs a { border: 0; background: none; height: 32px; padding: 0 14px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
 .tabs [aria-selected="true"], .tabs .is-on { background: var(--white); color: var(--ink); box-shadow: 0 1px 2px rgba(15, 26, 44, .08); }
@@ -580,7 +580,7 @@ p { margin: 0 0 12px; }
 .ask { position: relative; background: var(--white); border: 1px solid var(--line-2); border-radius: 16px; padding: 10px; box-shadow: 0 10px 30px -18px rgba(15, 26, 44, .35); transition: border-color .15s, box-shadow .15s; }
 .ask:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(0, 119, 163, .18); }
 .ask--dark { border-color: transparent; box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .6); }
-.ask--dark:focus-within { box-shadow: 0 0 0 4px rgba(255, 198, 41, .45); border-color: transparent; }
+.ask--dark:focus-within { box-shadow: 0 0 0 4px rgba(218, 249, 255, .45); border-color: transparent; }
 .ask__row { display: flex; align-items: flex-end; gap: 6px; }
 .ask__input { flex: 1; min-width: 0; border: 0; resize: none; background: transparent; padding: 11px 6px; font-size: 17px; line-height: 1.45; color: var(--ink); max-height: 180px; }
 .ask__input:focus { outline: none; }
