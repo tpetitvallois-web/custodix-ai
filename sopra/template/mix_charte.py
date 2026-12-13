@@ -174,6 +174,64 @@ def rule(slide, x, y, w, name):
         r._element.remove(st)
 
 
+def template_rules(prs, template):
+    """Les filets qui séparent les rubriques de la colonne de gauche manquaient sur la slide 5 du deck de l'équipe
+    (Tom, 2026-12-13). On recopie ceux de la slide précédente, puis on déplace le violet : dans le template, les deux
+    filets qui encadrent la rubrique active sont violets et les autres restent gris."""
+    import copy
+    slides = list(prs.slides)
+    rules = lambda sl: sorted((sh for sh in sl.shapes if "Straight Connector" in sh.name and sh.left < Inches(5.5)),
+                              key=lambda sh: sh.top)
+    for k, sl in enumerate(slides[1:], 1):
+        # La slide Appendix (la dernière) n'a pas de filets dans le template.
+        if rules(sl) or not rules(slides[k - 1]) or k < 2 or k == len(slides) - 1:
+            continue
+        prev = rules(slides[k - 1])
+        lns = [copy.deepcopy(sh._element.find(".//" + qn("p:spPr")).find(qn("a:ln"))) for sh in prev]
+        purple = [i for i, ln in enumerate(lns) if ln is not None and any(c.get("val") == PURPLE for c in ln.iter(qn("a:srgbClr")))]
+        grey = next(i for i in range(len(lns)) if i not in purple)
+        for i, sh in enumerate(prev):
+            el = copy.deepcopy(sh._element)
+            sp = el.find(".//" + qn("p:spPr"))
+            sp.remove(sp.find(qn("a:ln")))
+            # La rubrique active descend d'un cran : ses filets aussi.
+            src = purple[0] if i in [j + 1 for j in purple] else grey
+            sp.append(copy.deepcopy(lns[src]))
+            sl.shapes._spTree.append(el)
+
+
+def appendix_cleanup(prs):
+    """La slide Appendix du template garde, cachés, les numéros et les titres des six rubriques. LibreOffice ne les
+    montre pas, mais PowerPoint et Keynote affichent le titre « 01 » et le pied « 06 Societal Impact » (Tom,
+    2026-12-13) : on retire ces restes de la slide 8."""
+    s = prs.slides[7]
+    names = {f"object {n}" for n in list(range(6, 16)) + [29, 30]}
+    for sh in list(s.shapes):
+        if sh.name in names and sh.has_text_frame and sh.text_frame.text.strip() and sh.text_frame.text.strip() != "Appendix":
+            sh._element.getparent().remove(sh._element)
+
+
+RADIUS = Inches(0.13)
+
+
+def same_radius(prs):
+    """Un rectangle arrondi exprime son arrondi en part de son petit côté : deux bandeaux de hauteurs différentes
+    n'avaient donc pas le même rayon (Tom, 2026-12-13). Tous les cadres prennent le même rayon absolu ; seule la
+    pastille du bouton de démo reste en demi-cercle."""
+    for slide in list(prs.slides)[1:]:
+        for sh in slide.shapes:
+            g = sh._element.find(".//" + qn("a:prstGeom"))
+            if g is None or g.get("prst") != "roundRect" or sh.name == "Demo badge":
+                continue
+            adj = min(50000, round(RADIUS / min(sh.width, sh.height) * 100000))
+            av = g.find(qn("a:avLst"))
+            if av is None:
+                av = g.makeelement(qn("a:avLst"), {}); g.append(av)
+            for gd in list(av):
+                av.remove(gd)
+            av.append(av.makeelement(qn("a:gd"), {"name": "adj", "fmla": f"val {adj}"}))
+
+
 def template_needs(prs):
     """Ce que les consignes du gabarit demandent et que le deck de l'équipe ne disait pas."""
     s = prs.slides
@@ -541,6 +599,9 @@ def main(src, out, template=None, palette="blue"):
             restyle(slide)
     if template:
         template_needs(prs)
+        template_rules(prs, template)
+        appendix_cleanup(prs)
+        same_radius(prs)
         rewrite(prs)
         if palette == "blue":
             blue_palette(prs)
