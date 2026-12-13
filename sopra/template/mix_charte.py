@@ -463,6 +463,28 @@ def open_source(prs):
     right.text_frame.paragraphs[1].space_before = Pt(4)
 
 
+# Palette « ivoire, encre, sauge, or » de la nouvelle direction artistique d'Aucteva (Tom, 2026-12-13), appliquée au
+# contenu des slides 2 à 8. Le violet du gabarit (9E2F7E), le blanc et le noir ne changent pas.
+INK_MAP = {
+    "00425C": "172C3C", "1F2A30": "172C3C", "3A4A52": "172C3C",   # bleu encre : aplats, titres de cartes, textes forts
+    "137A98": "78978A",                                           # vert sauge : accent
+    "F5B800": "C49A59", "668E9D": "C49A59",                       # or mat : petites touches
+    "4A5960": "65727B", "56656D": "65727B",                       # gris ardoise : textes secondaires
+    "7F9DAA": "9AA2A8", "A3BAC4": "A9BDB4",                       # gris neutre, sauge clair
+    "33687D": "3E5263",                                           # filet sur fond encre
+    "EEF3F5": "F5F3ED", "F1F5F7": "F5F3ED", "F4F6F7": "F5F3ED",   # ivoire : fonds de cartes
+    "DDE7EB": "ECE8DF", "DCE6EA": "E4DFD3", "C9D8DE": "D9D3C6",   # ivoire plus soutenu, filets
+}
+
+
+def ink_palette(prs):
+    for slide in list(prs.slides)[1:]:
+        for e in slide._element.iter(qn("a:srgbClr")):
+            v = e.get("val")
+            if v in INK_MAP:
+                e.set("val", INK_MAP[v])
+
+
 TITLES = ["Do you know what your AI tools", "One click can commit", "Aucteva stands out", "The AI reads the terms, then",
           "Organisations pay, so", "Aucteva helps people decide", "You can try the Aucteva"]
 SUBTITLES = ["People share conversations", "Aucteva belongs to the", "The map compares existing tools",
@@ -490,6 +512,8 @@ def main(src, out, template=None, palette="blue"):
         demo_badge(prs)
         three_stats(prs)
         open_source(prs)
+        if palette == "blue":
+            ink_palette(prs)
     else:
         # Sans gabarit : la ligne « TEAM » ajoutée par l'équipe sur la couverture prend la charte.
         recolor_runs(find(prs.slides[0], "TEAM")._element, False)
