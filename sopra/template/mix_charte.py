@@ -262,7 +262,8 @@ def main(src, out, template=None):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Réécriture rédactionnelle (demandes de Tom du 2026-12-13) : les titres et la première phrase de chaque slide
+# Réécriture rédactionnelle (demandes de Tom du 2026-12-13) : chaque titre est un message à retenir, et les
+# titres lus seuls, dans l'ordre, racontent le projet ; les titres et la première phrase de chaque slide
 # deviennent de vraies phrases, au lieu de slogans coupés ; idem pour les trois formules qu'il a citées
 # (« A working prototype… », « Proof, not promises », « Analyse once… »). Le reste du texte ne change pas.
 # Les points médians « · » disparaissent partout. Chiffres, résultats et engagements inchangés.
@@ -319,7 +320,7 @@ def rewrite(prs):
     s = prs.slides
 
     # Slide 2
-    put(s[1], "What do your AI tools take from you?", [["Do you know what your AI tools do with your data?"]])
+    put(s[1], "What do your AI tools take from you?", [["Aucteva explains what AI tools are allowed to do with user data."]])
     sub = find(s[1], "We hand AI tools").text_frame.paragraphs[0].runs
     sub[0].text = "People share conversations, files and photos with AI tools without knowing what the providers may do with them."
     sub[1].text = "Aucteva is a free website that reads the terms of use, answers in plain language and quotes the clause behind each answer."
@@ -327,7 +328,7 @@ def rewrite(prs):
         [["We have built a working prototype and tested it on the terms of use of real AI tools."]], w=14.3)
 
     # Slide 3
-    put(s[2], "One click. Hidden consequences.", [["One click can commit users to terms they have never read."]])
+    put(s[2], "One click. Hidden consequences.", [["People accept AI terms without knowing the risks they contain."]])
     p = find(s[2], "Cognitive sub stream").text_frame.paragraphs[0]
     bold, grey = p.runs[0], p.runs[1]
     bold._r.addprevious(copy.deepcopy(grey._r))
@@ -339,7 +340,7 @@ def rewrite(prs):
     find(s[2], "Aucteva belongs to the").height = Inches(0.62)
 
     # Slide 4
-    put(s[3], "Our edge: evidence users can check.", [["Aucteva stands out by giving users evidence they can check."]])
+    put(s[3], "Our edge: evidence users can check.", [["Aucteva combines AI expertise with evidence that users can check."]])
     put(s[3], "Where existing tools sit on two axes",
         [["The map compares existing tools on two criteria: how specialised they are in AI, "
           "and whether users can inspect the evidence behind their answers."]], h=0.62)
@@ -348,27 +349,27 @@ def rewrite(prs):
     sh.text_frame.paragraphs[1].runs[0].font.size = Pt(20)
 
     # Slide 5
-    put(s[4], "AI extracts. Code verifies. Evidence comes first.", [["The AI reads the terms, then our code verifies every quote."]])
+    put(s[4], "AI extracts. Code verifies. Evidence comes first.", [["Our code verifies each quote, and 99.7% appear in the source."]])
     put(s[4], "The model reads the terms; the code discards",
         [["Deterministic code, not the AI, decides what reaches the user: any quote that cannot be found in the "
           "original text is discarded."]], h=0.6)
 
     # Slide 6
-    put(s[5], "Free for everyone. Sustainable by design.", [["Organisations pay, so individuals can use Aucteva for free."]])
+    put(s[5], "Free for everyone. Sustainable by design.", [["Organisations fund free access, and we target break-even in 2028."]])
     put(s[5], "A free public service, funded by organisations",
-        [["Universities, associations and businesses pay for training and licences, which funds free access for the public."]],
+        [["Universities, followed by associations and businesses, pay for training, licences and professional reviews."]],
         size=16)
     put(s[5], "Analyse once. Reuse at scale.", [["Each contract version is analysed once, and that reading then serves every user."]],
         size=15, h=0.6)
     drop(s[5], "One reading per contract version.")
 
     # Slide 7
-    put(s[6], "From blind acceptance to informed decisions.", [["Aucteva helps people decide with full knowledge of the terms."]])
+    put(s[6], "From blind acceptance to informed decisions.", [["Understanding the terms helps people protect their data."]])
     put(s[6], "Everyone should know what they accept",
         [["Our goal is that everyone understands what they accept before they start using an AI tool."]])
 
     # Slide 8
-    put(s[7], "Try Aucteva: the prototype is live.", [["You can try the Aucteva prototype online today."]])
+    put(s[7], "Try Aucteva: the prototype is live.", [["The prototype is already online, free and open to everyone."]])
     put(s[7], "Pick a tool in the library",
         [["Visitors can choose a tool from the library, ask a question in the chat or paste a link to any terms of use."]])
 
