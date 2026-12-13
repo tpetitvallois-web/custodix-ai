@@ -304,6 +304,63 @@ def blue_palette(prs):
             sh.fill.fore_color.rgb = RGBColor.from_string(NAVY_RULE)
 
 
+def drop_band_labels(prs):
+    """Slide 4 : Tom retire les petits intitulés « Test results » et « Open by design » du bandeau (2026-12-13)."""
+    for label in ("Test results", "Open by design"):
+        sh = next(x for x in prs.slides[3].shapes if x.has_text_frame and x.text_frame.paragraphs[0].text == label)
+        p0 = sh.text_frame.paragraphs[0]._p
+        p0.getparent().remove(p0)
+        sh.top = sh.top + Inches(0.12 if label == "Test results" else 0.3)
+
+
+def deslop(prs):
+    """« Enlève tous les IA slop » (Tom, 2026-12-13) : plus de numérotation 01 / 02 / 03 devant les intitulés,
+    plus de surtitres au-dessus d'un titre qui dit déjà la même chose, plus de slogan en « X, not Y »."""
+    import re
+
+    def walk(shapes):
+        for sh in shapes:
+            if sh.shape_type == 6:
+                yield from walk(sh.shapes)
+            else:
+                yield sh
+
+    s = prs.slides
+    for i in (5, 6):
+        for sh in walk(s[i].shapes):
+            if sh.has_text_frame:
+                for r in sh.text_frame.paragraphs[0].runs:
+                    r.text = re.sub(r"^0\d\s+/\s+", "", r.text)
+    # Surtitres dans leur propre zone de texte : la zone disparaît et le titre remonte à sa place.
+    for i, kicker, title in ((5, "FREE ACCESS", "Aucteva for everyone"), (5, "REVENUE STREAMS", "Aucteva for organisations")):
+        k = next(x for x in walk(s[i].shapes) if x.has_text_frame and x.text_frame.text.strip() == kicker)
+        t = next(x for x in walk(s[i].shapes) if x.has_text_frame and x.text_frame.text.strip() == title)
+        t.top = k.top
+        k._element.getparent().remove(k._element)
+    k = next(x for x in walk(s[5].shapes) if x.has_text_frame and x.text_frame.text.strip() == "Paid services")
+    k._element.getparent().remove(k._element)
+    # Surtitres en premier paragraphe d'une zone : on retire ce paragraphe.
+    for i, kicker in ((4, "SCALABILITY"), (4, "EFFICIENCY"), (4, "INTEROPERABILITY"), (4, "FINAL OUTPUT"), (6, "OUR VISION")):
+        sh = next(x for x in walk(s[i].shapes) if x.has_text_frame and x.text_frame.paragraphs[0].text.strip() == kicker)
+        p0 = sh.text_frame.paragraphs[0]._p
+        p0.getparent().remove(p0)
+    # Slide 7, avant / après : « Understand » seul ne disait pas quoi (Tom). Des phrases qui disent ce qui change.
+    sh = put(s[6], "Passive acceptance", [["BEFORE"], ["–   Terms of use are long and full of legal jargon."],
+                                          ["–   The risks stay hidden in the text."],
+                                          ["–   Users accept the terms without reading them."]])
+    for p in sh.text_frame.paragraphs[1:]:
+        p.runs[0].font.size = Pt(15)
+    sh = put(s[6], "Question & verify", [["AFTER"], ["✓   ", "Users understand what the terms allow."],
+                                         ["✓   ", "They check each answer against its clause."],
+                                         ["✓   ", "They change a setting or choose another tool."]])
+    for p in sh.text_frame.paragraphs[1:]:
+        for r in p.runs:
+            r.font.size = Pt(15)
+    put(s[6], "a right, not a privilege", [["Everyone should be able to understand the terms of the AI tools they use."],
+                                          ["Making every click on “I accept” an informed choice, with a reading model "
+                                           "hosted in Europe from 2027."]])
+
+
 TITLES = ["Do you know what your AI tools", "One click can commit", "Aucteva stands out", "The AI reads the terms, then",
           "Organisations pay, so", "Aucteva helps people decide", "You can try the Aucteva"]
 SUBTITLES = ["People share conversations", "Aucteva belongs to the", "The map compares existing tools",
@@ -326,6 +383,8 @@ def main(src, out, template=None, palette="blue"):
         rewrite(prs)
         if palette == "blue":
             blue_palette(prs)
+        drop_band_labels(prs)
+        deslop(prs)
     else:
         # Sans gabarit : la ligne « TEAM » ajoutée par l'équipe sur la couverture prend la charte.
         recolor_runs(find(prs.slides[0], "TEAM")._element, False)
