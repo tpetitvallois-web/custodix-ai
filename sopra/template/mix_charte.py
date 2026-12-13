@@ -1,0 +1,247 @@
+"""Deck Sopra « mélange » : le plan, les visuels et les chiffres du deck de l'équipe, habillés avec la charte de la
+version de mardi (titres violets du gabarit, Tahoma, cartes gris clair, encadrés rosés).
+
+Usage : python mix_charte.py "<deck de l'équipe, version EN>.pptx" sortie.pptx [Template_2026_Final.pptx]
+Avec le gabarit en 3e argument (version finale) : couverture du gabarit à l'identique, et les compléments que ses
+consignes demandent (sous-thème nommé, stratégie de promotion, ce qu'est Aucteva, ouverture du code et des données).
+Le gabarit officiel n'est pas touché : seules les formes posées dans la zone de contenu changent de couleur.
+"""
+import sys
+from pptx import Presentation
+from pptx.util import Emu, Inches, Pt
+from pptx.oxml.ns import qn
+
+PURPLE, PINK_BG, CARD, LINE = "9E2F7E", "F6EEF4", "F3F3F4", "D9D9D9"
+DARK = {"00425C"}
+TEXT = {"00425C": PURPLE, "1F2A30": "1A1A1A", "4A5960": "5F5F5F", "3A4A52": "2B2B2B", "56656D": "5F5F5F",
+        "7F9DAA": "8C8C8C", "137A98": PURPLE, "F5B800": PURPLE, "A3BAC4": "8C8C8C", "33687D": "5F5F5F",
+        "668E9D": "8C8C8C"}
+FILL = {"DDE7EB": CARD, "EEF3F5": CARD, "F1F5F7": CARD, "F4F6F7": CARD, "C9D8DE": LINE, "33687D": "E3C6DA",
+        "7F9DAA": "BFBFBF", "137A98": "B65C99", "668E9D": "CC8AB7", "A3BAC4": "E0B9D4", "DCE6EA": "F0DDEA"}
+LN = {"C9D8DE": LINE, "00425C": PURPLE, "33687D": "E3C6DA", "A3BAC4": "BFBFBF", "137A98": PURPLE, "7F9DAA": "BFBFBF"}
+LIGHT_ON_DARK = {"FFFFFF", "F5B800", "DDE7EB", "C9D8DE", "A3BAC4", "DCE6EA", "EEF3F5"}
+LIGHT_SCHEME = {"bg1", "lt1"}
+SMALL = Inches(0.8)
+
+
+def clr(el):
+    return el.find(qn("a:srgbClr")) if el is not None else None
+
+
+def recolor_runs(sp, flip):
+    for tag in ("a:rPr", "a:defRPr", "a:endParaRPr"):
+        for rpr in sp.iter(qn(tag)):
+            sf = rpr.find(qn("a:solidFill"))
+            sc = sf.find(qn("a:schemeClr")) if sf is not None else None
+            if flip and sc is not None and sc.get("val") in LIGHT_SCHEME:
+                big = int(rpr.get("sz", "0")) >= 2000 or rpr.get("b") == "1"
+                sf.remove(sc)
+                sf.append(sf.makeelement(qn("a:srgbClr"), {"val": PURPLE if big else "2B2B2B"}))
+            c = clr(sf)
+            if c is not None:
+                v = c.get("val").upper()
+                if flip and v in LIGHT_ON_DARK:
+                    big = int(rpr.get("sz", "0")) >= 2000 or rpr.get("b") == "1"
+                    c.set("val", PURPLE if big else "2B2B2B")
+                elif v in TEXT:
+                    c.set("val", TEXT[v])
+            for f in ("a:latin", "a:ea", "a:cs"):
+                e = rpr.find(qn(f))
+                if e is not None and e.get("typeface") == "Montserrat":
+                    e.set("typeface", "Tahoma")
+
+
+def recolor_bullets(sp, flip):
+    for bu in sp.iter(qn("a:buClr")):
+        c = clr(bu)
+        if c is None:
+            continue
+        v = c.get("val").upper()
+        c.set("val", PURPLE if (flip and v in LIGHT_ON_DARK) or v in DARK or v == "137A98" else TEXT.get(v, v))
+
+
+def box(sh):
+    return (sh.left or 0, sh.top or 0, (sh.left or 0) + (sh.width or 0), (sh.top or 0) + (sh.height or 0))
+
+
+def inside(sh, b):
+    x0, y0, x1, y1 = box(sh)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return b[0] <= cx <= b[2] and b[1] <= cy <= b[3]
+
+
+def restyle(slide):
+    flipped = []
+    for sh in slide.shapes:
+        spPr = sh._element.find(qn("p:spPr"))
+        if spPr is None:
+            continue
+        c = clr(spPr.find(qn("a:solidFill")))
+        flip = False
+        if c is not None:
+            v = c.get("val").upper()
+            if v in DARK:
+                if min(sh.width or 0, sh.height or 0) < SMALL:
+                    c.set("val", PURPLE)  # pastilles, barres, flèches : violet plein
+                else:
+                    c.set("val", PINK_BG)  # grands aplats foncés : encadré rosé de la charte
+                    flip = True
+                    flipped.append(box(sh))
+            elif v in FILL:
+                c.set("val", FILL[v])
+        ln = spPr.find(qn("a:ln"))
+        lc = clr(ln.find(qn("a:solidFill"))) if ln is not None else None
+        if lc is not None and lc.get("val").upper() in LN:
+            lc.set("val", LN[lc.get("val").upper()])
+        # Le texte posé sur un aplat devenu clair passe en foncé, même s'il est dans sa propre zone de texte.
+        on_light = flip or any(inside(sh, b) for b in flipped)
+        recolor_runs(sh._element, on_light)
+        recolor_bullets(sh._element, on_light)
+
+
+def find(slide, text):
+    for sh in slide.shapes:
+        if sh.has_text_frame and text in sh.text_frame.text:
+            return sh
+    raise SystemExit(f"introuvable : {text!r}")
+
+
+def set_run(slide, old, new):
+    for sh in slide.shapes:
+        if not sh.has_text_frame:
+            continue
+        for p in sh.text_frame.paragraphs:
+            for r in p.runs:
+                if old in r.text:
+                    r.text = r.text.replace(old, new)
+                    return
+    raise SystemExit(f"introuvable : {old!r}")
+
+
+def fixes(prs):
+    s = prs.slides
+    # Slide 2 : 45 s, c'est la lecture du contrat entier (comme sur la slide 8), pas une réponse.
+    set_run(s[1], "Per answer, vs 27 min reading", "Full read, vs 27 min by hand")
+    # Slide 3 : une vraie phrase du contrat, mot pour mot, au lieu d'une reformulation entre guillemets.
+    set_run(s[2], "Found in Character.AI's terms of service.",
+            "Character.AI takes a perpetual, irrevocable licence on your content. Its terms add:")
+    set_run(s[2], "“A perpetual, irrevocable licence on users’ content, which survives the closing of the account.”",
+            "“Termination of your account […] will not terminate Character.AI's rights to your Content.”")
+    # Slide 4 : coquille.
+    set_run(s[3], "contracts,.", "contracts.")
+    # Slide 5 : le titre de la bande « code » était barré par la flèche INGEST → EXTRACT ; il passe à droite des flèches.
+    lab = find(s[4], "DETERMINISTIC CODE")
+    lab.left, lab.width = Inches(10.36), Inches(3.9)
+    for band in (lab, find(s[4], "GENERATIVE AI")):  # 12 pt pour tenir sur une ligne, les deux bandes à l'identique
+        for r in band.text_frame.paragraphs[0].runs:
+            r.font.size = Pt(12)
+    # Slide 6 : le prix de Plus n'est pas sur le site, c'est une hypothèse à tester (comme le disait la version de mardi).
+    set_run(s[5], "€9/month", "€9/month, to test")
+    # Slide 8 : logo Sopra Steria remis à la même place que sur les autres slides.
+    ref = next(sh for sh in s[1].shapes if sh.name == "Picture 25")
+    logo = next(sh for sh in s[7].shapes if sh.name == "Picture 25")
+    logo.left, logo.top = ref.left, ref.top
+
+
+def text(slide, x, y, w, h, runs, name):
+    """Zone de texte Tahoma sans marge ; runs = [(texte, pt, gras, couleur, nouveau_paragraphe)]."""
+    from pptx.dml.color import RGBColor
+    tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tb.name = name
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    para = tf.paragraphs[0]
+    for i, (t, pt, bold, color, newp) in enumerate(runs):
+        if newp and i:
+            para = tf.add_paragraph()
+        r = para.add_run()
+        r.text = t
+        r.font.size, r.font.bold, r.font.name = Pt(pt), bold, "Tahoma"
+        r.font.color.rgb = RGBColor.from_string(color)
+    return tb
+
+
+def rule(slide, x, y, w, name):
+    from pptx.enum.shapes import MSO_SHAPE
+    from pptx.dml.color import RGBColor
+    r = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Pt(1))
+    r.name = name
+    r.fill.solid(); r.fill.fore_color.rgb = RGBColor.from_string(LINE)
+    r.line.fill.background(); r.shadow.inherit = False
+    st = r._element.find(qn("p:style"))
+    if st is not None:
+        r._element.remove(st)
+
+
+def template_needs(prs):
+    """Ce que les consignes du gabarit demandent et que le deck de l'équipe ne disait pas."""
+    s = prs.slides
+    # Slide 2 (« what it is, how it works, the value ») : le sous-titre dit maintenant ce qu'est Aucteva.
+    sub = find(s[1], "Understand AI terms in plain language")
+    sub.text_frame.paragraphs[0].runs[0].text = ("Aucteva is a free website that reads AI terms of use, "
+                                                 "answers in plain language and shows the exact clause.")
+    # Slide 3 : la consigne demande de nommer le sous-thème (cognitive ou human).
+    p = find(s[2], "Sub-theme 1").text_frame.paragraphs[0]
+    r0 = p.runs[0]
+    r0.text = "Cognitive sub stream: "
+    r0.font.bold = True
+    r0.font.color.rgb = __import__("pptx.dml.color", fromlist=["RGBColor"]).RGBColor.from_string(PURPLE)
+    import copy
+    r1 = copy.deepcopy(r0._r)
+    r0._r.addnext(r1)
+    p.runs[1].text = "understanding and detecting digital risks. From passive acceptance to critical thinking."
+    p.runs[1].font.bold = False
+    p.runs[1].font.color.rgb = __import__("pptx.dml.color", fromlist=["RGBColor"]).RGBColor.from_string("5F5F5F")
+    # Slide 4 : l'ouverture (code MIT, données sur Hugging Face) est un vrai point d'innovation de la version de mardi.
+    find(s[3], "Proof, not promises").width = Inches(8.7)
+    rule_v = s[3].shapes.add_shape(1, Inches(15.3), Inches(9.95), Pt(1), Inches(1.1))
+    rule_v.name = "Open divider"
+    rule_v.fill.solid(); rule_v.fill.fore_color.rgb = __import__("pptx.dml.color", fromlist=["RGBColor"]).RGBColor.from_string("E3C6DA")
+    rule_v.line.fill.background()
+    if rule_v._element.find(qn("p:style")) is not None:
+        rule_v._element.remove(rule_v._element.find(qn("p:style")))
+    text(s[3], 15.65, 9.99, 5.3, 1.1, [("Open by design", 14, True, PURPLE, True),
+                                       ("Open-source code (MIT) and an open dataset of our readings on Hugging Face.",
+                                        16, False, "2B2B2B", True)], "Open by design")
+    # Slide 6 : la consigne demande une stratégie de promotion ; on reprend celle de mardi, en une ligne.
+    for name in ("TextBox 426", "TextBox 429", "TextBox 432"):
+        next(sh for sh in s[5].shapes if sh.name == name).height = Inches(0.9)
+    rule(s[5], 6.4, 10.12, 8.4, "Promotion divider")
+    text(s[5], 6.4, 10.25, 8.4, 0.7, [("PROMOTION   ", 13, True, PURPLE, True),
+                                      ("Campus partnerships, one search page per AI tool, short videos on the clause "
+                                       "of the week, and DPOs reached through the EU AI Act (Article 4).",
+                                       13, False, "2B2B2B", False)], "Promotion")
+
+
+def restore_cover(out, template):
+    """Couverture = celle du gabarit, à l'octet près (l'équipe avait recoloré ses filets et ajouté une ligne)."""
+    import zipfile, shutil, os
+    tmp = out + ".tmp"
+    with zipfile.ZipFile(template) as t:
+        cover = t.read("ppt/slides/slide1.xml")
+    with zipfile.ZipFile(out) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = cover if item.filename == "ppt/slides/slide1.xml" else zin.read(item.filename)
+            zout.writestr(item, data)
+    shutil.move(tmp, out)
+
+
+def main(src, out, template=None):
+    prs = Presentation(src)
+    fixes(prs)
+    for slide in list(prs.slides)[1:]:
+        restyle(slide)
+    if template:
+        template_needs(prs)
+    else:
+        # Sans gabarit : la ligne « TEAM » ajoutée par l'équipe sur la couverture prend la charte.
+        recolor_runs(find(prs.slides[0], "TEAM")._element, False)
+    prs.save(out)
+    if template:
+        restore_cover(out, template)
+    print("ok", out)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])
