@@ -178,9 +178,25 @@ def template_needs(prs):
     """Ce que les consignes du gabarit demandent et que le deck de l'équipe ne disait pas."""
     s = prs.slides
     # Slide 2 (« what it is, how it works, the value ») : le sous-titre dit maintenant ce qu'est Aucteva.
+    # Titre en question (demande de Tom du 2026-12-13), et sous-titre qui pose l'enjeu avant de présenter le produit.
+    find(s[1], "Every AI tool. What you really accept.").text_frame.paragraphs[0].runs[0].text = \
+        "What do your AI tools take from you?"
     sub = find(s[1], "Understand AI terms in plain language")
-    sub.text_frame.paragraphs[0].runs[0].text = ("Aucteva is a free website that reads AI terms of use, "
-                                                 "answers in plain language and shows the exact clause.")
+    sub.height = Inches(0.62)
+    import copy
+    from pptx.dml.color import RGBColor
+    para = sub.text_frame.paragraphs[0]
+    stake = para.runs[0]
+    stake.text = "We hand AI tools our conversations, files and photos without knowing what they keep."
+    stake.font.bold = True
+    stake.font.color.rgb = RGBColor.from_string("2B2B2B")
+    product = copy.deepcopy(stake._r)
+    para.add_line_break()
+    para._p.append(product)
+    para.runs[1].text = ("Aucteva is a free website that reads their terms of use, answers in plain language "
+                         "and shows the exact clause.")
+    para.runs[1].font.bold = False
+    para.runs[1].font.color.rgb = RGBColor.from_string("5F5F5F")
     # Slide 3 : la consigne demande de nommer le sous-thème (cognitive ou human).
     p = find(s[2], "Sub-theme 1").text_frame.paragraphs[0]
     r0 = p.runs[0]
