@@ -37,3 +37,14 @@ Copie des scripts de `~/aucteva-video` (les images captées et les rendus resten
 2. `node overlays.mjs overlays-en.json` puis `.venv/bin/python build_en.py` : montage de 38 s dans `out/master-en.mp4`.
 3. Musique avec `compose.py`, puis encodage H.264 + AAC (`out/aucteva-demo-en.mp4`), copié dans
    `sopra/template/media/` où `build_redesign.py` l'intègre à la slide 2 avec sa vignette.
+
+## Démo anglaise aux couleurs de la palette (décembre 2026)
+
+1. `node cap-en.mjs en3 "Are my ChatGPT conversations used to train AI models?"` (ajouter `LOCAL_FRONT=1` pour filmer le
+   style de `demo/public` avant sa mise en ligne).
+2. `node overlays-palette.mjs overlays-en-palette.json` : légendes en encre, carte de fin en ivoire avec l'accent `#DAF9FF`
+   et le logo `ov/logo-palette.svg` (encre et `#7DBFD0`).
+3. `.venv/bin/python build_en_accent.py out/master-en-accent.mp4 en3` : les temps écrits pour la prise en1 sont recalés
+   sur les repères de la nouvelle prise, et le montage garde ses 38 s.
+4. Musique et encodage comme plus haut, puis copie dans `sopra/template/media/aucteva-demo-en-palette.mp4` (et l'affiche
+   en `.png`), que `mix_charte.py` met dans la slide 8.

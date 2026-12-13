@@ -3,7 +3,8 @@
 // node cap-en.mjs en1 "Are my ChatGPT conversations used to train AI models?"
 import { start, BASE } from './lib.mjs';
 const [name, q] = process.argv.slice(2);
-const s = await start(name, { lang: 'en' });
+// LOCAL_FRONT=1 : le JS et le CSS de demo/public (nouvelle palette pas encore déployée) sur les données en ligne.
+const s = await start(name, { lang: 'en', localFront: !!process.env.LOCAL_FRONT });
 const p = s.page;
 await p.goto(BASE + '/', { waitUntil: 'networkidle' });
 await s.move(1300, 330, 10); await s.rec(); s.mark('home');

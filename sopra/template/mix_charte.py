@@ -230,6 +230,28 @@ def template_needs(prs):
                                        13, False, "2B2B2B", False)], "Promotion")
 
 
+# Visuels refaits avec la nouvelle palette du site (captures en mode localFront, Tom, 2026-12-13) : ils remplacent ceux
+# du deck de l'équipe s'ils existent. Slide 2 : la maquette de l'accueil ; slide 8 : la démo et son affiche.
+HERE = __import__("os").path.dirname(__import__("os").path.abspath(__file__))
+MEDIA = {
+    "ppt/media/image5.png": f"{HERE}/../../deck/shots/r-mock-en-nofr-palette.png",
+    "ppt/media/media1.mp4": f"{HERE}/media/aucteva-demo-en-palette.mp4",
+    "ppt/media/image6.png": f"{HERE}/media/aucteva-demo-en-palette.png",
+}
+
+
+def replace_media(out):
+    import zipfile, os, shutil
+    todo = {k: v for k, v in MEDIA.items() if os.path.exists(v)}
+    tmp = out + ".tmp"
+    with zipfile.ZipFile(out) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = open(todo[item.filename], "rb").read() if item.filename in todo else zin.read(item.filename)
+            zout.writestr(item, data)
+    shutil.move(tmp, out)
+    print("médias remplacés :", ", ".join(sorted(todo)) or "aucun")
+
+
 def restore_cover(out, template):
     """Couverture = celle du gabarit, à l'octet près (l'équipe avait recoloré ses filets et ajouté une ligne)."""
     import zipfile, shutil, os
@@ -435,36 +457,35 @@ def open_source(prs):
         x._element.getparent().remove(x._element)
     band = max((x for x in s4.shapes if x.width > Inches(14) and x.top > Inches(9)), key=lambda x: x.width)
     sh = next(x for x in s4.shapes if x.name == "Open by design")
-    # À gauche, « OPEN SOURCE » seul et en très gros ; à droite, derrière un filet, ce que cela recouvre.
-    sh.left, sh.width = tests.left, Inches(4.7)
+    # « OPEN SOURCE » en titre doré, puis l'explication juste dessous, sur toute la largeur du bandeau (Tom trouvait
+    # bizarre la version en deux colonnes séparées par un filet).
+    from pptx.enum.text import PP_ALIGN
+    sh.left = tests.left
+    sh.width = band.left + band.width - tests.left - Inches(0.4)
     sh.top, sh.height = band.top, band.height
     tf = sh.text_frame
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    tf.word_wrap = False
-    r = tf.paragraphs[0].runs[0]
+    tf.word_wrap = True
+    t = tf.paragraphs[0]
+    t.alignment = PP_ALIGN.LEFT
+    r = t.runs[0]
     r.text = "OPEN SOURCE"
-    r.font.size, r.font.bold = Pt(34), True
+    r.font.size, r.font.bold = Pt(26), True
     r.font.color.rgb = RGBColor.from_string(YELLOW)
-    split = tests.left + Inches(4.85)
-    line = s4.shapes.add_shape(1, split, band.top + Inches(0.4), Pt(1), band.height - Inches(0.8))
-    line.name = "Open divider"
-    line.fill.solid(); line.fill.fore_color.rgb = RGBColor.from_string(NAVY_RULE)
-    line.line.fill.background()
-    st = line._element.find(qn("p:style"))
-    if st is not None:
-        line._element.remove(st)
-    x = Emu(split).inches + 0.4
-    w = Emu(band.left + band.width).inches - 0.45 - x
-    right = text(s4, x, Emu(band.top).inches, w, Emu(band.height).inches,
-                 [("Anyone can check how Aucteva works.", 18, True, "FFFFFF", True),
-                  ("The code is published on GitHub under the MIT licence, and our readings form an open dataset "
-                   "on Hugging Face under CC BY 4.0.", 15, False, "FFFFFF", True)], "Open detail")
-    right.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
-    right.text_frame.paragraphs[1].space_before = Pt(4)
+    for txt, size, bold, gap in (("Anyone can check how Aucteva works: the code is published on GitHub under the MIT licence, "
+                                  "and our readings form an open dataset on Hugging Face under CC BY 4.0.", 16, False, 6),):
+        para = tf.add_paragraph()
+        para.alignment = PP_ALIGN.LEFT
+        para.space_before = Pt(gap)
+        rr = para.add_run()
+        rr.text = txt
+        rr.font.size, rr.font.bold, rr.font.name = Pt(size), bold, "Tahoma"
+        rr.font.color.rgb = RGBColor.from_string("FFFFFF")
 
 
 # Palette « ivoire, encre, sauge, or » de la nouvelle direction artistique d'Aucteva (Tom, 2026-12-13), appliquée au
 # contenu des slides 2 à 8. Le violet du gabarit (9E2F7E), le blanc et le noir ne changent pas.
+ACCENT = "DAF9FF"
 INK_MAP = {
     "00425C": "172C3C", "1F2A30": "172C3C", "3A4A52": "172C3C",   # bleu encre : aplats, titres de cartes, textes forts
     "137A98": "78978A",                                           # vert sauge : accent
@@ -478,11 +499,27 @@ INK_MAP = {
 
 
 def ink_palette(prs):
+    from pptx.dml.color import RGBColor
     for slide in list(prs.slides)[1:]:
         for e in slide._element.iter(qn("a:srgbClr")):
             v = e.get("val")
             if v in INK_MAP:
                 e.set("val", INK_MAP[v])
+    # L'accent or (C49A59) devient le bleu très clair DAF9FF dans toute la DA (choix de Tom, 2026-12-13).
+    for slide in list(prs.slides)[1:]:
+        for e in slide._element.iter(qn("a:srgbClr")):
+            if e.get("val") == "C49A59":
+                e.set("val", ACCENT)
+    # Sur fond ivoire, le bleu très clair disparaît : la case « Workshops » du budget et sa pastille gardent la
+    # couleur mais reçoivent un filet gris pour rester visibles (slide 6).
+    from pptx.util import Pt as _Pt
+    for sh in prs.slides[5].shapes:
+        if sh.name in ("Shape 438", "Shape 447"):
+            sh.line.color.rgb = RGBColor.from_string("9AA2A8")
+            sh.line.width = _Pt(0.75)
+    # Slide 3 : la phrase d'introduction de la citation Character.AI en bleu très clair (choix de Tom, 2026-12-13).
+    for r in find(prs.slides[2], "takes a perpetual, irrevocable licence").text_frame.paragraphs[0].runs:
+        r.font.color.rgb = RGBColor.from_string("DAF9FF")
 
 
 TITLES = ["Do you know what your AI tools", "One click can commit", "Aucteva stands out", "The AI reads the terms, then",
@@ -520,6 +557,8 @@ def main(src, out, template=None, palette="blue"):
     prs.save(out)
     if template:
         restore_cover(out, template)
+        if palette == "blue":
+            replace_media(out)
     print("ok", out)
 
 
