@@ -423,23 +423,32 @@ def open_source(prs):
         x._element.getparent().remove(x._element)
     band = max((x for x in s4.shapes if x.width > Inches(14) and x.top > Inches(9)), key=lambda x: x.width)
     sh = next(x for x in s4.shapes if x.name == "Open by design")
-    sh.left, sh.width = tests.left, band.left + band.width - tests.left - Inches(0.4)
+    # À gauche, « OPEN SOURCE » seul et en très gros ; à droite, derrière un filet, ce que cela recouvre.
+    sh.left, sh.width = tests.left, Inches(6.2)
     sh.top, sh.height = band.top, band.height
     tf = sh.text_frame
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    tf.word_wrap = True
-    body = tf.paragraphs[0]
-    import copy
-    body._p.addprevious(copy.deepcopy(body._p))
-    t, b = tf.paragraphs[0], tf.paragraphs[1]
-    t.runs[0].text = "Aucteva is fully open source, so anyone can check how it works."
-    t.runs[0].font.size, t.runs[0].font.bold = Pt(24), True
-    t.runs[0].font.color.rgb = RGBColor.from_string(YELLOW)
-    b.runs[0].text = ("The code is published on GitHub under the MIT licence, and our readings form an open dataset "
-                      "on Hugging Face under CC BY 4.0.")
-    b.runs[0].font.size, b.runs[0].font.bold = Pt(16), False
-    b.runs[0].font.color.rgb = RGBColor.from_string("FFFFFF")
-    b.space_before = Pt(6)
+    tf.word_wrap = False
+    r = tf.paragraphs[0].runs[0]
+    r.text = "OPEN SOURCE"
+    r.font.size, r.font.bold = Pt(48), True
+    r.font.color.rgb = RGBColor.from_string(YELLOW)
+    split = tests.left + Inches(6.55)
+    line = s4.shapes.add_shape(1, split, band.top + Inches(0.4), Pt(1), band.height - Inches(0.8))
+    line.name = "Open divider"
+    line.fill.solid(); line.fill.fore_color.rgb = RGBColor.from_string(NAVY_RULE)
+    line.line.fill.background()
+    st = line._element.find(qn("p:style"))
+    if st is not None:
+        line._element.remove(st)
+    x = Emu(split).inches + 0.4
+    w = Emu(band.left + band.width).inches - 0.45 - x
+    right = text(s4, x, Emu(band.top).inches, w, Emu(band.height).inches,
+                 [("Anyone can check how Aucteva works.", 18, True, "FFFFFF", True),
+                  ("The code is published on GitHub under the MIT licence, and our readings form an open dataset "
+                   "on Hugging Face under CC BY 4.0.", 15, False, "FFFFFF", True)], "Open detail")
+    right.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    right.text_frame.paragraphs[1].space_before = Pt(4)
 
 
 TITLES = ["Do you know what your AI tools", "One click can commit", "Aucteva stands out", "The AI reads the terms, then",
