@@ -436,16 +436,16 @@ def open_source(prs):
     band = max((x for x in s4.shapes if x.width > Inches(14) and x.top > Inches(9)), key=lambda x: x.width)
     sh = next(x for x in s4.shapes if x.name == "Open by design")
     # À gauche, « OPEN SOURCE » seul et en très gros ; à droite, derrière un filet, ce que cela recouvre.
-    sh.left, sh.width = tests.left, Inches(6.2)
+    sh.left, sh.width = tests.left, Inches(4.7)
     sh.top, sh.height = band.top, band.height
     tf = sh.text_frame
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
     tf.word_wrap = False
     r = tf.paragraphs[0].runs[0]
     r.text = "OPEN SOURCE"
-    r.font.size, r.font.bold = Pt(48), True
+    r.font.size, r.font.bold = Pt(34), True
     r.font.color.rgb = RGBColor.from_string(YELLOW)
-    split = tests.left + Inches(6.55)
+    split = tests.left + Inches(4.85)
     line = s4.shapes.add_shape(1, split, band.top + Inches(0.4), Pt(1), band.height - Inches(0.8))
     line.name = "Open divider"
     line.fill.solid(); line.fill.fore_color.rgb = RGBColor.from_string(NAVY_RULE)
