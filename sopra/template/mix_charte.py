@@ -361,6 +361,57 @@ def deslop(prs):
                                            "hosted in Europe from 2027."]])
 
 
+def demo_badge(prs):
+    """Slide 2 : bouton bien visible qui renvoie à la vidéo de démo de l'annexe (38 s), demandé par Tom le 2026-12-13."""
+    from pptx.dml.color import RGBColor
+    from pptx.enum.text import MSO_ANCHOR
+    s2 = prs.slides[1]
+    line = next(sh for sh in s2.shapes if sh.name == "Line 412")
+    line.height = Inches(2.9)  # le trait s'arrête au rond de l'étape 3
+
+    def bare(sh, color):
+        sh.fill.solid(); sh.fill.fore_color.rgb = RGBColor.from_string(color)
+        sh.line.fill.background()
+        st = sh._element.find(qn("p:style"))
+        if st is not None:
+            sh._element.remove(st)
+
+    pill = s2.shapes.add_shape(5, Inches(15.82), Inches(8.82), Inches(5.42), Inches(0.56))
+    pill.name = "Demo badge"
+    pill.adjustments[0] = 0.5
+    bare(pill, NAVY)
+    tri = s2.shapes.add_shape(7, Inches(16.08), Inches(8.96), Inches(0.3), Inches(0.28))
+    tri.name = "Demo play"
+    tri.rotation = 90
+    bare(tri, YELLOW)
+    tf = pill.text_frame
+    tf.margin_left, tf.margin_right, tf.margin_top, tf.margin_bottom = Inches(0.62), Inches(0.1), 0, 0
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    from pptx.enum.text import PP_ALIGN
+    p.alignment = PP_ALIGN.LEFT
+    for txt, bold in (("38-sec demo video: ", True), ("see Appendix", False)):
+        r = p.add_run()
+        r.text = txt
+        r.font.size, r.font.bold, r.font.name = Pt(15), bold, "Tahoma"
+        r.font.color.rgb = RGBColor.from_string("FFFFFF")
+
+
+def three_stats(prs):
+    """Slide 2 : Tom retire « 24 AI vendors tested » ; les 3 chiffres restants se répartissent sur le bandeau."""
+    s2 = prs.slides[1]
+    by = {sh.name: sh for sh in s2.shapes}
+    for name in ("Proof 681", "Proof 682", "Divider 683"):
+        by[name]._element.getparent().remove(by[name]._element)
+    x0, col = 6.47, 4.79
+    for k, (big, label) in enumerate((("Proof 675", "Proof 676"), ("Proof 678", "Proof 679"), ("Proof 684", "Proof 685"))):
+        for name in (big, label):
+            by[name].left, by[name].width = Inches(x0 + k * col), Inches(col - 0.4)
+    for k, name in enumerate(("Divider 677", "Divider 680"), 1):
+        by[name].left = Inches(x0 + k * col - 0.27)
+
+
 TITLES = ["Do you know what your AI tools", "One click can commit", "Aucteva stands out", "The AI reads the terms, then",
           "Organisations pay, so", "Aucteva helps people decide", "You can try the Aucteva"]
 SUBTITLES = ["People share conversations", "Aucteva belongs to the", "The map compares existing tools",
@@ -385,6 +436,8 @@ def main(src, out, template=None, palette="blue"):
             blue_palette(prs)
         drop_band_labels(prs)
         deslop(prs)
+        demo_badge(prs)
+        three_stats(prs)
     else:
         # Sans gabarit : la ligne « TEAM » ajoutée par l'équipe sur la couverture prend la charte.
         recolor_runs(find(prs.slides[0], "TEAM")._element, False)
