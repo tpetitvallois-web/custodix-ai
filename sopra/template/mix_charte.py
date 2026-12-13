@@ -262,6 +262,17 @@ def blue_palette(prs):
             for r in p.runs:
                 r.font.color.rgb = RGBColor.from_string(color)
 
+    # Colonne de gauche du gabarit (numéros, intitulés, filets de séparation) : tout ce qui était violet dans le
+    # gabarit le redevient, y compris les filets que le deck de l'équipe avait passés en bleu (Tom, 2026-12-13).
+    for slide in list(prs.slides)[1:]:
+        for sh in slide.shapes:
+            if Emu(sh.left or 0).inches >= 5.5:
+                continue
+            if sh.has_text_frame and "Less than a minute" in sh.text_frame.text:
+                continue
+            for c in sh._element.iter(qn("a:srgbClr")):
+                if c.get("val") in ("00425C", "137A98"):
+                    c.set("val", PURPLE)
     for slide in list(prs.slides)[1:]:
         for sh in slide.shapes:
             if not sh.has_text_frame:
@@ -362,7 +373,8 @@ def deslop(prs):
 
 
 def demo_badge(prs):
-    """Slide 2 : bouton bien visible qui renvoie à la vidéo de démo de l'annexe (38 s), demandé par Tom le 2026-12-13."""
+    """Slide 2 : bouton bien visible qui renvoie à la vidéo de démo de l'annexe, demandé par Tom le 2026-12-13.
+    Libellé « 30-sec » choisi par Tom (la vidéo dure 38 s)."""
     from pptx.dml.color import RGBColor
     from pptx.enum.text import MSO_ANCHOR
     s2 = prs.slides[1]
@@ -391,7 +403,7 @@ def demo_badge(prs):
     p = tf.paragraphs[0]
     from pptx.enum.text import PP_ALIGN
     p.alignment = PP_ALIGN.LEFT
-    for txt, bold in (("38-sec demo video: ", True), ("see Appendix", False)):
+    for txt, bold in (("30-sec demo video: ", True), ("see Appendix", False)):
         r = p.add_run()
         r.text = txt
         r.font.size, r.font.bold, r.font.name = Pt(15), bold, "Tahoma"

@@ -342,12 +342,14 @@ export function renderPublic(root) {
     </div></section>
     <section class="sec pub-video" id="video"><div class="wrap pub-video__in">
       <h2 class="pub-h2">${L("Regarde Aucteva répondre à une vraie question en moins d'une minute", "Watch Aucteva answer a real question in under a minute")}</h2>
-      <p class="muted">${L("La vidéo a été filmée sur le site en ligne. On y pose une question sur Character.AI, on ouvre la fiche de ChatGPT, puis Aucteva va chercher sur Internet les conditions de Granola.", "The video was filmed on the live site, in French. It asks a question about Character.AI, opens the ChatGPT page, then Aucteva searches the web for the terms of Granola.")}</p>
+      <p class="muted">${L("La vidéo a été filmée sur le site en ligne. On y pose une question sur Character.AI, on ouvre la fiche de ChatGPT, puis Aucteva va chercher sur Internet les conditions de Granola.", "The video was filmed on the live site, in English. It asks whether ChatGPT uses your conversations to train its models, then opens the original terms with the exact sentence highlighted.")}</p>
       <figure class="pub-video__frame">
-        <video muted loop playsinline controls preload="none" poster="/video/aucteva-demo.jpg" width="1920" height="1080" aria-label="${L("Démonstration d'Aucteva, sous-titrée, avec une musique de fond", "Aucteva demo, subtitled in French, with background music")}">
+        ${en() ? `<video muted loop playsinline controls preload="none" poster="/video/aucteva-demo-en.jpg" width="1920" height="1080" aria-label="Aucteva demo, subtitled in English, with background music">
+          <source src="/video/aucteva-demo-en.mp4" type="video/mp4">
+        </video>` : `<video muted loop playsinline controls preload="none" poster="/video/aucteva-demo.jpg" width="1920" height="1080" aria-label="${L("Démonstration d'Aucteva, sous-titrée, avec une musique de fond", "")}">
           <source src="/video/aucteva-demo.webm" type="video/webm">
           <source src="/video/aucteva-demo.mp4" type="video/mp4">
-        </video>
+        </video>`}
       </figure>
     </div></section>
     <section class="pub-sec" id="outils"><div class="wrap">
