@@ -1102,12 +1102,13 @@ body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 {
 .pub-open a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ========== Palette LegalTech, décembre 2026 ==========
-   Ivoire en fond, bleu encre pour la structure et les titres, sauge pour les interactions, or mat en touches rares,
+   Ivoire en fond, bleu encre pour la structure et les titres, sauge pour les interactions, bleu très clair #DAF9FF en touches rares
+   (il remplace l'or mat le 2026-12-13 ; sur fond clair, ses filets et le logo prennent une nuance plus soutenue du même bleu),
    ardoise pour les textes secondaires, blanc pour les surfaces. Les quatre statuts de lecture gardent leurs propres couleurs.
    La palette s'applique au site (body[data-zone="site"]) ; l'application (/app) garde sa charte. */
 :root {
   /* Palette de base */
-  --c-ivory: #F5F3ED; --c-ink: #172C3C; --c-sage: #78978A; --c-gold: #C49A59; --c-slate: #65727B; --c-white: #FFFFFF;
+  --c-ivory: #F5F3ED; --c-ink: #172C3C; --c-sage: #78978A; --c-accent: #DAF9FF; --c-slate: #65727B; --c-white: #FFFFFF;
   /* Nuances dérivées, pour tenir les contrastes WCAG AA */
   --c-ink-2: #2B4152;      /* survol des éléments en bleu encre */
   --c-ink-soft: #3A4C59;   /* texte courant secondaire foncé */
@@ -1115,6 +1116,7 @@ body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 {
   --c-sage-ink: #4A6A5D;   /* sauge foncée : liens et textes d'interaction */
   --c-sage-tint: #E8EEEA;  /* fond d'un élément sélectionné */
   --c-ivory-2: #ECE8DD;    /* ivoire appuyé : survols, pistes de progression */
+  --c-accent-line: #7DBFD0; /* même bleu, plus soutenu : filets, icônes et logo sur fond clair, où #DAF9FF disparaît */
   --c-line: #E3DED2; --c-line-2: #D2CCBE;
   /* Statuts de lecture : rouge sobre, ambre, gris, vert */
   --st-risk: #A3342B; --st-risk-bg: #F6E4E1;
@@ -1125,12 +1127,12 @@ body[data-zone="site"] .sec:not(.sec--navy) h2, body[data-zone="site"] .pub-h2 {
 body[data-zone="site"] {
   --navy: var(--c-ink); --slate: var(--c-ink-2); --slate-2: var(--c-ink-2);
   --off: var(--c-ivory); --white: var(--c-white); --surface: var(--c-white); --sunken: var(--c-ivory-2);
-  --mint: var(--c-gold); --accent: var(--c-gold); --blue: var(--c-sage-ink); --blue-ink: var(--c-sage-ink); --gray: var(--c-slate);
+  --mint: var(--c-accent); --accent: var(--c-accent); --blue: var(--c-sage-ink); --blue-ink: var(--c-sage-ink); --gray: var(--c-slate);
   --ink: var(--c-ink); --ink-2: var(--c-ink-soft); --muted: var(--c-slate-text);
   --line: var(--c-line); --line-2: var(--c-line-2);
   --ok: var(--st-ok); --ok-bg: var(--st-ok-bg); --warn: var(--st-unclear); --warn-bg: var(--st-unclear-bg); --danger: var(--st-risk); --danger-bg: var(--st-risk-bg);
   --review: var(--c-ink-soft); --review-bg: var(--c-sage-tint);
-  --logo-gold: var(--c-gold);
+  --logo-gold: var(--c-accent-line);
   background: var(--c-ivory);
 }
 body[data-zone="site"] :focus-visible { outline-color: var(--c-ink); }
@@ -1147,7 +1149,7 @@ body[data-zone="site"] .langbtn__o.is-on { opacity: 1; background: var(--c-ivory
 body[data-zone="site"] .langbtn__o svg { box-shadow: 0 0 0 1px rgba(23, 44, 60, .14); }
 body[data-zone="site"] .sitebar .btn--light { background: var(--c-ink); border-color: var(--c-ink); color: #fff; }
 body[data-zone="site"] .sitebar .btn--light:hover { background: var(--c-ink-2); border-color: var(--c-ink-2); }
-body[data-zone="site"] .logo-pro { color: var(--c-ink); border-color: var(--c-gold); }
+body[data-zone="site"] .logo-pro { color: var(--c-ink); border-color: var(--c-accent-line); }
 body[data-zone="site"] .navdd__menu { background: var(--c-white); border-color: var(--c-line); box-shadow: 0 18px 40px -24px rgba(23, 44, 60, .4); }
 body[data-zone="site"] .navdd__item:hover, body[data-zone="site"] .navdd__item[aria-current="page"] { background: var(--c-ivory); }
 @media (max-width: 900px) {
@@ -1192,7 +1194,7 @@ body[data-zone="site"] .cite--warn { background: rgba(201, 138, 43, .16); border
 body[data-zone="site"] .cite--ok { background: rgba(47, 107, 79, .09); border-bottom-color: var(--st-ok); }
 body[data-zone="site"] .cite.is-focus { outline-color: var(--c-ink); }
 body[data-zone="site"] .flash { animation-name: flashIvory; }
-@keyframes flashIvory { 0%, 30% { background: rgba(196, 154, 89, .35); } 100% { } }
+@keyframes flashIvory { 0%, 30% { background: rgba(125, 191, 208, .35); } 100% { } }
 
 /* Statuts : chaque statut a sa couleur, son fond et une pastille, et la pastille garde la couleur sans dépendre du fond */
 body[data-zone="site"] .pub-tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
@@ -1215,13 +1217,13 @@ body[data-zone="site"] .sec--tint .cols3 > div, body[data-zone="site"] .sec--tin
 body[data-zone="site"] .dims8 .n, body[data-zone="site"] .steps4 .n { color: var(--c-ink); background: var(--c-sage-tint); }
 body[data-zone="site"] .way:hover { transform: none; border-color: var(--c-sage); }
 body[data-zone="site"] .way--main:hover { border-color: var(--c-ink-2); }
-body[data-zone="site"] .way--main .way__ic { background: rgba(196, 154, 89, .16); }
+body[data-zone="site"] .way--main .way__ic { background: rgba(218, 249, 255, .14); }
 body[data-zone="site"] .more a:hover { background: var(--c-ivory-2); }
 body[data-zone="site"] .plan { border-color: var(--c-line); box-shadow: none; }
-body[data-zone="site"] .plan--featured { border: 1px solid var(--c-gold); box-shadow: none; }
+body[data-zone="site"] .plan--featured { border: 1px solid var(--c-accent); box-shadow: none; }
 body[data-zone="site"] .plan--featured .plan__who, body[data-zone="site"] .plan--featured .plan__unit { color: rgba(255, 255, 255, .74); }
 body[data-zone="site"] .plan__list svg { color: var(--c-sage-ink); }
-body[data-zone="site"] .plan--featured .plan__list svg { color: var(--c-gold); }
+body[data-zone="site"] .plan--featured .plan__list svg { color: var(--c-accent); }
 
 /* Bandes en bleu encre : la preuve chiffrée et le pied de page ; la dernière bande avant le pied de page passe en blanc */
 body[data-zone="site"] .roles3 > div { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .12); }
@@ -1246,3 +1248,7 @@ body[data-zone="site"] .is-done .wp__dot { border-color: var(--c-sage-ink); back
 /* Tiroir du texte source : l'ombre n'apparaît qu'une fois ouvert (fermé, elle débordait sur le bord droit de l'écran) */
 body[data-zone="site"] .pub-drawer { box-shadow: none; border-left-color: var(--c-line); }
 body[data-zone="site"] .pub-drawer.is-open { box-shadow: -12px 0 32px rgba(23, 44, 60, .12); }
+/* Accent bleu très clair : sur fond clair, les filets prennent la nuance soutenue ; sur bleu encre, le logo reprend #DAF9FF */
+body[data-zone="site"] .hero__line, body[data-zone="site"] .meter--fiche span { background: var(--c-accent-line); }
+body[data-zone="site"] .cmsg__q { border-left-color: var(--c-accent-line); }
+body[data-zone="site"] .sitefoot, body[data-zone="site"] .sec--navy:not(:last-child) { --logo-gold: var(--c-accent); }
