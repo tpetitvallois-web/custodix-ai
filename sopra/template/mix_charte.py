@@ -243,14 +243,89 @@ def restore_cover(out, template):
     shutil.move(tmp, out)
 
 
-def main(src, out, template=None):
+NAVY, YELLOW, NAVY_LINE, NAVY_RULE = "00425C", "F5B800", "C9D8DE", "33687D"
+
+
+def blue_palette(prs):
+    """Choix de Tom du 2026-12-13 : le contenu garde le bleu du deck de l'équipe ; le gabarit (colonne de gauche,
+    « Appendix ») et les titres restent violets ; la phrase sous chaque titre passe en noir. Tahoma partout."""
+    from pptx.dml.color import RGBColor
+
+    def rgb(r):
+        try:
+            return str(r.font.color.rgb)
+        except AttributeError:
+            return None
+
+    def paint(sh, color):
+        for p in sh.text_frame.paragraphs:
+            for r in p.runs:
+                r.font.color.rgb = RGBColor.from_string(color)
+
+    for slide in list(prs.slides)[1:]:
+        for sh in slide.shapes:
+            if not sh.has_text_frame:
+                continue
+            for rpr in sh._element.iter(qn("a:rPr")):
+                for f in ("a:latin", "a:ea", "a:cs"):
+                    e = rpr.find(qn(f))
+                    if e is not None and e.get("typeface") == "Montserrat":
+                        e.set("typeface", "Tahoma")
+            if Emu(sh.left or 0).inches < 5.5:  # colonne de gauche du gabarit : l'item actif reste violet
+                if "Less than a minute" in sh.text_frame.text:  # légende de la mascotte : contenu, donc bleu
+                    continue
+                for p in sh.text_frame.paragraphs:
+                    for r in p.runs:
+                        if rgb(r) in ("00425C", "137A98"):
+                            r.font.color.rgb = RGBColor.from_string(PURPLE)
+    for slide in list(prs.slides)[1:]:  # Montserrat restant hors des runs (groupes, fins de paragraphe)
+        for e in slide._element.iter():
+            if e.get("typeface") == "Montserrat":
+                e.set("typeface", "Tahoma")
+    s = prs.slides
+    for i, t in enumerate(TITLES, 1):
+        paint(find(s[i], t), PURPLE)
+    for i, t in enumerate(SUBTITLES, 1):
+        paint(find(s[i], t), "000000")
+    # Le mot-clé « cognitive sub stream » reste en gras, en bleu.
+    for r in find(s[2], "Aucteva belongs to the").text_frame.paragraphs[0].runs:
+        if r.text == "cognitive sub stream":
+            r.font.color.rgb = RGBColor.from_string(NAVY)
+    # Les éléments ajoutés pour suivre les consignes du gabarit prennent le bleu de l'équipe.
+    for sh in s[5].shapes:
+        if sh.name == "Promotion":
+            sh.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor.from_string(NAVY)
+    for sh in s[3].shapes:
+        if sh.name == "Open by design":  # posé sur le bandeau bleu foncé : texte clair comme son voisin
+            ps = sh.text_frame.paragraphs
+            ps[0].runs[0].font.color.rgb = RGBColor.from_string(YELLOW)
+            ps[1].runs[0].font.color.rgb = RGBColor.from_string("FFFFFF")
+        if sh.name == "Open divider":
+            sh.fill.fore_color.rgb = RGBColor.from_string(NAVY_RULE)
+
+
+TITLES = ["Do you know what your AI tools", "One click can commit", "Aucteva stands out", "The AI reads the terms, then",
+          "Organisations pay, so", "Aucteva helps people decide", "You can try the Aucteva"]
+SUBTITLES = ["People share conversations", "Aucteva belongs to the", "The map compares existing tools",
+             "Deterministic code, not the AI", "Universities, followed by", "Our goal is that everyone",
+             "Visitors can choose a tool"]
+
+
+SIDEBAR = {"Idea/concept", "Link to theme", "Why innovative?", "Underlying technologies", "Underlying", "technologies",
+           "Business plan", "Societal impact"}
+
+
+def main(src, out, template=None, palette="blue"):
     prs = Presentation(src)
     fixes(prs)
-    for slide in list(prs.slides)[1:]:
-        restyle(slide)
+    if palette == "violet":  # charte de la version de mardi, sur tout le contenu
+        for slide in list(prs.slides)[1:]:
+            restyle(slide)
     if template:
         template_needs(prs)
         rewrite(prs)
+        if palette == "blue":
+            blue_palette(prs)
     else:
         # Sans gabarit : la ligne « TEAM » ajoutée par l'équipe sur la couverture prend la charte.
         recolor_runs(find(prs.slides[0], "TEAM")._element, False)
@@ -262,8 +337,7 @@ def main(src, out, template=None):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Réécriture rédactionnelle (demandes de Tom du 2026-12-13) : chaque titre est un message à retenir, et les
-# titres lus seuls, dans l'ordre, racontent le projet ; les titres et la première phrase de chaque slide
+# Réécriture rédactionnelle (demandes de Tom du 2026-12-13) : les titres et la première phrase de chaque slide
 # deviennent de vraies phrases, au lieu de slogans coupés ; idem pour les trois formules qu'il a citées
 # (« A working prototype… », « Proof, not promises », « Analyse once… »). Le reste du texte ne change pas.
 # Les points médians « · » disparaissent partout. Chiffres, résultats et engagements inchangés.
@@ -320,15 +394,15 @@ def rewrite(prs):
     s = prs.slides
 
     # Slide 2
-    put(s[1], "What do your AI tools take from you?", [["Aucteva explains what AI tools are allowed to do with user data."]])
+    put(s[1], "What do your AI tools take from you?", [["Do you know what your AI tools do with your data?"]])
     sub = find(s[1], "We hand AI tools").text_frame.paragraphs[0].runs
     sub[0].text = "People share conversations, files and photos with AI tools without knowing what the providers may do with them."
-    sub[1].text = "Aucteva is a free website that reads the terms of use, answers in plain language and quotes the clause behind each answer."
+    sub[1].text = "As AI becomes part of everyday life, Aucteva gives everyone a way to understand what they agree to when they use an AI tool."
     put(s[1], "A working prototype. Real-world testing.",
         [["We have built a working prototype and tested it on the terms of use of real AI tools."]], w=14.3)
 
     # Slide 3
-    put(s[2], "One click. Hidden consequences.", [["People accept AI terms without knowing the risks they contain."]])
+    put(s[2], "One click. Hidden consequences.", [["One click can commit users to terms they have never read."]])
     p = find(s[2], "Cognitive sub stream").text_frame.paragraphs[0]
     bold, grey = p.runs[0], p.runs[1]
     bold._r.addprevious(copy.deepcopy(grey._r))
@@ -340,7 +414,7 @@ def rewrite(prs):
     find(s[2], "Aucteva belongs to the").height = Inches(0.62)
 
     # Slide 4
-    put(s[3], "Our edge: evidence users can check.", [["Aucteva combines AI expertise with evidence that users can check."]])
+    put(s[3], "Our edge: evidence users can check.", [["Aucteva stands out by giving users evidence they can check."]])
     put(s[3], "Where existing tools sit on two axes",
         [["The map compares existing tools on two criteria: how specialised they are in AI, "
           "and whether users can inspect the evidence behind their answers."]], h=0.62)
@@ -349,13 +423,13 @@ def rewrite(prs):
     sh.text_frame.paragraphs[1].runs[0].font.size = Pt(20)
 
     # Slide 5
-    put(s[4], "AI extracts. Code verifies. Evidence comes first.", [["Our code verifies each quote, and 99.7% appear in the source."]])
+    put(s[4], "AI extracts. Code verifies. Evidence comes first.", [["The AI reads the terms, then our code verifies every quote."]])
     put(s[4], "The model reads the terms; the code discards",
         [["Deterministic code, not the AI, decides what reaches the user: any quote that cannot be found in the "
           "original text is discarded."]], h=0.6)
 
     # Slide 6
-    put(s[5], "Free for everyone. Sustainable by design.", [["Organisations fund free access, and we target break-even in 2028."]])
+    put(s[5], "Free for everyone. Sustainable by design.", [["Organisations pay, so individuals can use Aucteva for free."]])
     put(s[5], "A free public service, funded by organisations",
         [["Universities, followed by associations and businesses, pay for training, licences and professional reviews."]],
         size=16)
@@ -364,12 +438,12 @@ def rewrite(prs):
     drop(s[5], "One reading per contract version.")
 
     # Slide 7
-    put(s[6], "From blind acceptance to informed decisions.", [["Understanding the terms helps people protect their data."]])
+    put(s[6], "From blind acceptance to informed decisions.", [["Aucteva helps people decide with full knowledge of the terms."]])
     put(s[6], "Everyone should know what they accept",
         [["Our goal is that everyone understands what they accept before they start using an AI tool."]])
 
     # Slide 8
-    put(s[7], "Try Aucteva: the prototype is live.", [["The prototype is already online, free and open to everyone."]])
+    put(s[7], "Try Aucteva: the prototype is live.", [["You can try the Aucteva prototype online today."]])
     put(s[7], "Pick a tool in the library",
         [["Visitors can choose a tool from the library, ask a question in the chat or paste a link to any terms of use."]])
 
@@ -379,4 +453,4 @@ def rewrite(prs):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
