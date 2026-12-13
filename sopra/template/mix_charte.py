@@ -250,6 +250,7 @@ def main(src, out, template=None):
         restyle(slide)
     if template:
         template_needs(prs)
+        rewrite(prs)
     else:
         # Sans gabarit : la ligne « TEAM » ajoutée par l'équipe sur la couverture prend la charte.
         recolor_runs(find(prs.slides[0], "TEAM")._element, False)
@@ -257,6 +258,123 @@ def main(src, out, template=None):
     if template:
         restore_cover(out, template)
     print("ok", out)
+
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Réécriture rédactionnelle (demandes de Tom du 2026-12-13) : les titres et la première phrase de chaque slide
+# deviennent de vraies phrases, au lieu de slogans coupés ; idem pour les trois formules qu'il a citées
+# (« A working prototype… », « Proof, not promises », « Analyse once… »). Le reste du texte ne change pas.
+# Les points médians « · » disparaissent partout. Chiffres, résultats et engagements inchangés.
+
+def put(slide, match, paras, size=None, x=None, y=None, w=None, h=None):
+    """Remplace le texte d'une forme paragraphe par paragraphe, en gardant la mise en forme de chaque run."""
+    sh = find(slide, match)
+    tf = sh.text_frame
+    ps = list(tf.paragraphs)
+    for i, runs in enumerate(paras):
+        rs = ps[i].runs
+        for j, t in enumerate(runs):
+            rs[j].text = t
+            if size:
+                rs[j].font.size = Pt(size)
+        for r in rs[len(runs):]:
+            ps[i]._p.remove(r._r)
+    for p in ps[len(paras):]:
+        p._p.getparent().remove(p._p)
+    for attr, v in (("left", x), ("top", y), ("width", w), ("height", h)):
+        if v is not None:
+            setattr(sh, attr, Inches(v))
+    return sh
+
+
+def drop(slide, match):
+    sh = find(slide, match)
+    sh._element.getparent().remove(sh._element)
+
+
+def no_middle_dots(prs):
+    """« €1,500  ·  30% » devient « €1,500 (30%) » ; les noms de l'équipe sont reliés par des virgules."""
+    import re
+    for slide in prs.slides:
+        for sh in slide.shapes:
+            if not sh.has_text_frame:
+                continue
+            for p in sh.text_frame.paragraphs:
+                for r in p.runs:
+                    t = r.text
+                    if "·" not in t:
+                        continue
+                    t = re.sub(r"(€[\d,]+)\s*·\s*(\d+%)", r"\1 (\2)", t)
+                    t = t.replace("Céline Lin  ·  Enora Le Hello  ·  Tom Petit Vallois", "Céline Lin, Enora Le Hello and Tom Petit Vallois,")
+                    t = re.sub(r"\s*·\s*", ", ", t)
+                    r.text = t
+    left = [sh.text_frame.text for sl in prs.slides for sh in sl.shapes if sh.has_text_frame and "·" in sh.text_frame.text]
+    if left:
+        raise SystemExit(f"points médians restants : {left}")
+
+
+def rewrite(prs):
+    import copy
+    s = prs.slides
+
+    # Slide 2
+    put(s[1], "What do your AI tools take from you?", [["Do you know what your AI tools do with your data?"]])
+    sub = find(s[1], "We hand AI tools").text_frame.paragraphs[0].runs
+    sub[0].text = "People share conversations, files and photos with AI tools without knowing what the providers may do with them."
+    sub[1].text = "Aucteva is a free website that reads the terms of use, answers in plain language and quotes the clause behind each answer."
+    put(s[1], "A working prototype. Real-world testing.",
+        [["We have built a working prototype and tested it on the terms of use of real AI tools."]], w=14.3)
+
+    # Slide 3
+    put(s[2], "One click. Hidden consequences.", [["One click can commit users to terms they have never read."]])
+    p = find(s[2], "Cognitive sub stream").text_frame.paragraphs[0]
+    bold, grey = p.runs[0], p.runs[1]
+    bold._r.addprevious(copy.deepcopy(grey._r))
+    rs = p.runs
+    rs[0].text = "Aucteva belongs to the "
+    rs[1].text = "cognitive sub stream"
+    rs[2].text = (": it helps users detect the digital risks hidden in AI terms of use and think critically "
+                  "about what they accept.")
+    find(s[2], "Aucteva belongs to the").height = Inches(0.62)
+
+    # Slide 4
+    put(s[3], "Our edge: evidence users can check.", [["Aucteva stands out by giving users evidence they can check."]])
+    put(s[3], "Where existing tools sit on two axes",
+        [["The map compares existing tools on two criteria: how specialised they are in AI, "
+          "and whether users can inspect the evidence behind their answers."]], h=0.62)
+    sh = put(s[3], "Proof, not promises", [["Test results"], ["In our tests on 37 real AI-tool contracts, 99.7% of quotes "
+                                                                "were found word for word in the source."]])
+    sh.text_frame.paragraphs[1].runs[0].font.size = Pt(20)
+
+    # Slide 5
+    put(s[4], "AI extracts. Code verifies. Evidence comes first.", [["The AI reads the terms, then our code verifies every quote."]])
+    put(s[4], "The model reads the terms; the code discards",
+        [["Deterministic code, not the AI, decides what reaches the user: any quote that cannot be found in the "
+          "original text is discarded."]], h=0.6)
+
+    # Slide 6
+    put(s[5], "Free for everyone. Sustainable by design.", [["Organisations pay, so individuals can use Aucteva for free."]])
+    put(s[5], "A free public service, funded by organisations",
+        [["Universities, associations and businesses pay for training and licences, which funds free access for the public."]],
+        size=16)
+    put(s[5], "Analyse once. Reuse at scale.", [["Each contract version is analysed once, and that reading then serves every user."]],
+        size=15, h=0.6)
+    drop(s[5], "One reading per contract version.")
+
+    # Slide 7
+    put(s[6], "From blind acceptance to informed decisions.", [["Aucteva helps people decide with full knowledge of the terms."]])
+    put(s[6], "Everyone should know what they accept",
+        [["Our goal is that everyone understands what they accept before they start using an AI tool."]])
+
+    # Slide 8
+    put(s[7], "Try Aucteva: the prototype is live.", [["You can try the Aucteva prototype online today."]])
+    put(s[7], "Pick a tool in the library",
+        [["Visitors can choose a tool from the library, ask a question in the chat or paste a link to any terms of use."]])
+
+    no_middle_dots(prs)
+    for r in find(s[7], "TEAM").text_frame.paragraphs[0].runs:
+        r.text = r.text.replace("   Université", " Université")
 
 
 if __name__ == "__main__":
