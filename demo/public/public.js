@@ -344,8 +344,8 @@ export function renderPublic(root) {
       <h2 class="pub-h2">${L("Regarde Aucteva répondre à une vraie question en moins d'une minute", "Watch Aucteva answer a real question in under a minute")}</h2>
       <p class="muted">${L("La vidéo a été filmée sur le site en ligne. On y pose une question sur Character.AI, on ouvre la fiche de ChatGPT, puis Aucteva va chercher sur Internet les conditions de Granola.", "The video was filmed on the live site, in English. It asks whether ChatGPT uses your conversations to train its models, then opens the original terms with the exact sentence highlighted.")}</p>
       <figure class="pub-video__frame">
-        ${en() ? `<video muted loop playsinline controls preload="none" poster="/video/aucteva-demo-en.jpg" width="1920" height="1080" aria-label="Aucteva demo, subtitled in English, with background music">
-          <source src="/video/aucteva-demo-en.mp4" type="video/mp4">
+        ${en() ? `<video muted loop playsinline controls preload="none" poster="/video/aucteva-demo-en-v2.jpg" width="1920" height="1080" aria-label="Aucteva demo, subtitled in English, with background music">
+          <source src="/video/aucteva-demo-en-v2.mp4" type="video/mp4">
         </video>` : `<video muted loop playsinline controls preload="none" poster="/video/aucteva-demo.jpg" width="1920" height="1080" aria-label="${L("Démonstration d'Aucteva, sous-titrée, avec une musique de fond", "")}">
           <source src="/video/aucteva-demo.webm" type="video/webm">
           <source src="/video/aucteva-demo.mp4" type="video/mp4">
